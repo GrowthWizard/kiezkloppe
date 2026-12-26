@@ -22,7 +22,7 @@ export function makeEingabe({ knopf, weg }) {
     pads, stand, TASTE,
     // Fragt alle Controller ab und meldet nur frisch gedrückte Knöpfe
     lies() {
-      const da = new Set(); for (const gp of pads()) { const s = lesen(gp), alt = vor.get(gp.index) || { an: [], r: 0 }; da.add(gp.index); stand.set(gp.index, s); const an = s.kn.map((q) => q > .5), r = s.x > .6 ? 1 : s.x < -.6 ? -1 : 0; an.forEach((q, i) => { if (q && !alt.an[i]) { const f = an[4] && SUPERTASTE[i] ? SUPERTASTE[i] : TASTE[i]; knopf(gp.index, i, f, gp); } }); if (r && r !== alt.r) knopf(gp.index, r > 0 ? 'rechts' : 'links', null, gp); vor.set(gp.index, { an, r }); }
+      const da = new Set(); for (const gp of pads()) { const s = lesen(gp), alt = vor.get(gp.index) || { an: [], r: 0, h: 0 }; da.add(gp.index); stand.set(gp.index, s); const an = s.kn.map((q) => q > .5), r = s.x > .6 ? 1 : s.x < -.6 ? -1 : 0, h = s.y > .6 ? 1 : s.y < -.6 ? -1 : 0; an.forEach((q, i) => { if (q && !alt.an[i]) { const f = an[4] && SUPERTASTE[i] ? SUPERTASTE[i] : TASTE[i]; knopf(gp.index, i, f, gp); } }); if (r && r !== alt.r) knopf(gp.index, r > 0 ? 'rechts' : 'links', null, gp); if (h && h !== alt.h) knopf(gp.index, h > 0 ? 'runter' : 'hoch', null, gp); vor.set(gp.index, { an, r, h }); }
       for (const i of [...stand.keys()]) if (!da.has(i)) { stand.delete(i); vor.delete(i); weg(i); }
     },
     zeichen(dev) { return dev === 't' ? ZEICHEN.t : ZEICHEN[art(pads().find((g) => g.index === dev))]; },
