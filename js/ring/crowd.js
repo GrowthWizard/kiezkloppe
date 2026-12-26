@@ -77,7 +77,7 @@ export async function buildCrowd(R, saat = (Math.random() * 2147483000) | 0, cou
   return {
     group, u: mats.u, holders, R, spots, saat, plan,
     show(s, on) { for (const x of s.meshes) { x.setMatrixAt(s.i, on ? s.m : zero); x.instanceMatrix.needsUpdate = true; } },
-    update(dt, cam) { const e = mats.u.uEx.value; holders.forEach((h, i) => { if (!h.has && (h.t -= dt) < 0) h.has = true; const q = place(h, e, mats.u.uNear.value - .4, cam); for (const x of bm) x.setMatrixAt(i, h.has ? q : zero); }); phones.forEach((h, i) => { const q = place(h, e, mats.u.uNear.value - .4, cam); for (const x of pm) x.setMatrixAt(i, q); }); for (const x of [...bm, ...pm]) x.instanceMatrix.needsUpdate = true; },
+    update(dt, cam) { const e = mats.u.uEx.value; holders.forEach((h, i) => { if (!h.has && (h.t -= dt) < 0) h.has = true; const q = place(h, e, mats.u.uNear.value - .4, cam); (h.q ??= new THREE.Matrix4()).copy(q); for (const x of bm) x.setMatrixAt(i, h.has && (h.art ?? 'flasche') === 'flasche' ? q : zero); }); phones.forEach((h, i) => { const q = place(h, e, mats.u.uNear.value - .4, cam); for (const x of pm) x.setMatrixAt(i, q); }); for (const x of [...bm, ...pm]) x.instanceMatrix.needsUpdate = true; },
     nearest(x, z, r = 1.7) { let best = null, bd = r; for (const h of holders) { if (!h.has || (h.s.rig && !['wach', 'reich'].includes(h.s.rig.mode))) continue; const d = Math.hypot(h.s.x - x, h.s.z - z); if (d < bd) { bd = d; best = h; } } return best; },
     dispose() { for (const o of group.children) { o.geometry.dispose(); o.dispose?.(); } },
   };

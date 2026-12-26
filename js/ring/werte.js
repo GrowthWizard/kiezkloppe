@@ -1,9 +1,12 @@
 // Charakterwerte von 1 bis 10. Alle Figuren haben zusammen 40 Punkte. Hier stehen auch alle Formeln, damit man die Balance an einer Stelle dreht.
 export const WERTE = {
   hotte: { staerke: 9, vitalitaet: 8, ausdauer: 4, tempo: 3, nehmer: 8, griff: 8 },
-  kalle: { staerke: 7, vitalitaet: 6, ausdauer: 9, tempo: 8, nehmer: 6, griff: 4 },
-  raya: { staerke: 4, vitalitaet: 5, ausdauer: 8, tempo: 10, nehmer: 4, griff: 9 },
-  moni: { staerke: 8, vitalitaet: 9, ausdauer: 6, tempo: 5, nehmer: 9, griff: 3 },
+  kalle: { staerke: 6, vitalitaet: 6, ausdauer: 9, tempo: 9, nehmer: 5, griff: 5 },
+  nico: { staerke: 8, vitalitaet: 8, ausdauer: 5, tempo: 5, nehmer: 9, griff: 5 },
+  jule: { staerke: 7, vitalitaet: 7, ausdauer: 8, tempo: 7, nehmer: 5, griff: 6 },
+  generic: { staerke: 4, vitalitaet: 5, ausdauer: 8, tempo: 10, nehmer: 4, griff: 9 },
+  tram: { staerke: 7, vitalitaet: 9, ausdauer: 5, tempo: 2, nehmer: 10, griff: 7 },
+  boyz: { staerke: 7, vitalitaet: 9, ausdauer: 6, tempo: 6, nehmer: 7, griff: 5 },
 };
 export const WERT = [
   ['staerke', 'Stärke', 'Schaden mit Schlägen, Tritten und Würfen'],
@@ -27,4 +30,6 @@ export const F = {
 };
 export const PREIS = { j: 6, k: 12, l: 13, ' ': 5, e: 9, wurf: 14, hebel: 10, super: 0, rennen: 9 };
 // Ausgleich im Schlagabtausch: lange Tritte treffen öfter und kosten weniger Leben, kurze Fäuste etwas mehr
-export const REICHWEITE = { raya: .74, kalle: 1.1, moni: 1.25 };
+export const REICHWEITE = { generic: .74, kalle: 1.1, nico: 1.2, jule: 1.05, boyz: .95 };
+// Laufende Zustände aus den Superfähigkeiten: Faktor auf Tempo, Angriffstakt, erlittenen und ausgeteilten Schaden
+export const RAUSCH = { turbo: { gehen: 1.45, rennen: 1.5, takt: 1.25 }, bier: { steckt: .5 }, trio: { teilt: 1.45 } };

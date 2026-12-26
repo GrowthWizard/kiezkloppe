@@ -82,6 +82,9 @@ export const TEIL = { arm: 'Arm', bein: 'Bein', nacken: 'Nacken' };
 export const REPERTOIRE = {
   hotte: { wurf: { n: 'ueberwurf', v: 'takedown', z: 'wurf' }, hebel: { n: 'guillotine', v: 'abfuehren', z: 'guillotine' }, hinten: { wurf: 'rueckwurf', hebel: 'wuerger' }, boden: { kopf: 'schulterhebel', beine: 'kniehebel', hart: 'ellbogensturz' } },
   kalle: { wurf: { n: 'sichel', v: 'einbeiner', z: 'schulterwurf' }, hebel: { n: 'abfuehren', v: 'guillotine', z: 'flughebel' }, hinten: { wurf: 'rueckwurf', hebel: 'wuerger' }, boden: { kopf: 'armhebel', beine: 'fusshebel', hart: 'reiten' } },
-  raya: { wurf: { n: 'opferwurf', v: 'sichel', z: 'schulterwurf' }, hebel: { n: 'flughebel', v: 'dreieck', z: 'guillotine' }, hinten: { wurf: 'rueckwurf', hebel: 'wuerger' }, boden: { kopf: 'armhebel', beine: 'kniehebel', hart: 'ellbogensturz' } },
-  moni: { wurf: { n: 'schulterwurf', v: 'einbeiner', z: 'opferwurf' }, hebel: { n: 'guillotine', v: 'abfuehren', z: 'dreieck' }, hinten: { wurf: 'rueckwurf', hebel: 'wuerger' }, boden: { kopf: 'schulterhebel', beine: 'fusshebel', hart: 'reiten' } },
+  generic: { wurf: { n: 'opferwurf', v: 'sichel', z: 'schulterwurf' }, hebel: { n: 'flughebel', v: 'dreieck', z: 'guillotine' }, hinten: { wurf: 'rueckwurf', hebel: 'wuerger' }, boden: { kopf: 'armhebel', beine: 'kniehebel', hart: 'ellbogensturz' } },
+  nico: { wurf: { n: 'schulterwurf', v: 'einbeiner', z: 'opferwurf' }, hebel: { n: 'guillotine', v: 'abfuehren', z: 'dreieck' }, hinten: { wurf: 'rueckwurf', hebel: 'wuerger' }, boden: { kopf: 'schulterhebel', beine: 'fusshebel', hart: 'reiten' } },
+  jule: { wurf: { n: 'sichel', v: 'takedown', z: 'opferwurf' }, hebel: { n: 'abfuehren', v: 'guillotine', z: 'dreieck' }, hinten: { wurf: 'rueckwurf', hebel: 'wuerger' }, boden: { kopf: 'armhebel', beine: 'fusshebel', hart: 'ellbogensturz' } },
+  tram: { wurf: { n: 'ueberwurf', v: 'einbeiner', z: 'schulterwurf' }, hebel: { n: 'abfuehren', v: 'abfuehren', z: 'guillotine' }, hinten: { wurf: 'rueckwurf', hebel: 'wuerger' }, boden: { kopf: 'schulterhebel', beine: 'kniehebel', hart: 'ellbogensturz' } },
+  boyz: { wurf: { n: 'takedown', v: 'sichel', z: 'wurf' }, hebel: { n: 'guillotine', v: 'flughebel', z: 'abfuehren' }, hinten: { wurf: 'rueckwurf', hebel: 'wuerger' }, boden: { kopf: 'armhebel', beine: 'kniehebel', hart: 'reiten' } },
 };

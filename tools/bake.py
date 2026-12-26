@@ -212,15 +212,7 @@ def nico():
         u = (i/29-.5)*2; an = u*1.9; p = V3([np.sin(an)*.86,7.35-.1*abs(u),.12-np.cos(an)*.90]); L = .95-.35*abs(u); P.append(lock(H,[p,p+V3([np.sin(an)*.14,-.40*L,-.10*np.cos(an)]),p+V3([np.sin(an)*.02,-1.0*L,-.02]),p+V3([np.sin(an)*.22,-1.42*L,-.22*np.cos(an)])],.115,['#7a4a26','#8f5a30','#68401f'][i%3],n=10,flat=.6))
     m = headshape(H,[0,8.02,.24],[.97,.80,1.28],'#ffc02e',lambda p: p[:,1]-(7.86-.10*p[:,2]),nu=22,nv=36); m.pat[:] = 4; P.append(m); r_ = headshape(H,[0,7.94,.24],[1.03,.50,1.34],'#e8a11c',lambda p: np.minimum(p[:,1]-(7.80-.10*p[:,2]),(8.12-.10*p[:,2])-p[:,1]),nu=30,nv=36); r_.hem(.01); r_.pat[:] = 4; P.append(r_)
     schnauzer(H,P,['#8f5a30','#a06a3c'],.9,.030,.07,9); P += runde_brille(H,'#d9b44a',None)
-    # Der Kasten sitzt auf der linken Schulter
-    sh = J['armL']; top = T.P[(np.abs(x-sh[0]+.02) < .05)&(f['arm'] < .4)][:,1].max(); c = V3([sh[0]+.065,top+.150,sh[2]-.01]); R = rot(V3([0,0,1]),-.10); K = lambda q,s_,co,b=.08: P.append(box(c+R@V3(q),s_,'chest',co,R,b))
-    K((0,-.115,0),(.30,.035,.40),'#c9252b')
-    for sx in (1,-1): K((sx*.143,-.02,0),(.018,.21,.40),'#e2342f'); K((sx*.154,-.03,0),(.008,.11,.26),'#ffd23f',.2)
-    for sz in (1,-1): K((0,-.045,sz*.192),(.30,.16,.018),'#e2342f'); K((0,.075,sz*.192),(.30,.030,.018),'#e2342f'); K((0,-.045,sz*.203),(.17,.10,.008),'#ffd23f',.2)
-    for sz in (1,-1):
-        for i in range(5): a = i/5*2*np.pi+np.pi/2; P.append(box(c+R@V3([np.cos(a)*.022,-.045+np.sin(a)*.022,sz*.209]),(.014,.034,.006),'chest','#c9252b',R@rot(V3([0,0,1]),a-np.pi/2),.3))
-    for i in range(3):
-        for j in range(4): q = c+R@V3([-.09+i*.09,0,-.135+j*.09]); u = R@V3([0,1,0]); P.append(tube([q-u*.10,q+u*.03,q+u*.065,q+u*.115],[.034,.034,.015,.013],'chest','#7a3f14',9)); P.append(tube([q+u*.113,q+u*.128],.017,'chest','#ffd23f',8))
+    # Den Kasten hängt das Spiel selbst an (ANBAU in js/ring/kiez.js), damit er sich werfen lässt
     finish('nico',P,H,sole)
 
 # ---------- Lastenrad-Jule: Prenzlauer Berg, Vorfahrt eingebaut ----------

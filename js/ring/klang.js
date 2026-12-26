@@ -73,6 +73,13 @@ Object.assign(E, {
   klick: () => { const b = leer(.07); klang(b, 0, [[1320, .5, .010], [660, .5, .014]]); return fertig(b); },
   rein: kette([64, 69, 76], .06, .08), raus: kette([69, 62], .08, .08), bereit: () => { const b = leer(.45); wumm(b, 0, 220, 90, .02, .06, .8); klang(b, .02, [[hz(76), .5, .12], [hz(83), .35, .14]]); return fertig(b); },
 });
+// ---------- Arenagefahren ----------
+Object.assign(E, {
+  flattern: () => { const b = leer(1.9); for (let i = 0; i < 46; i++) { const t = rnd(0, 1.6); rausch(b, t, 'band', rnd(500, 1500), .9, .012, .022, .5 * Math.sin(Math.PI * cl((t + .1) / 1.8))); } return fertig(b); },
+  gleisgong: () => { const b = leer(1.9); [[0, 76], [.32, 72], [.64, 67]].forEach(([t, m]) => klang(b, t, [[hz(m), .6, .30], [hz(m) * 2.76, .18, .12], [hz(m) * 2, .2, .2]])); return fertig(b); },
+  horn: () => { const b = leer(1.5); for (const [t, d] of [[0, .28], [.40, .75]]) for (const f of [311, 370, 466]) synth(b, t, d, f, { amp: .3, cut: 1900, cut2: 1500, an: .03, ab: .05, stimmen: 2, streu: .004 }); return fertig(satt(b, 1.4)); },
+  zug: () => { const s = 4.6, l = leer(s), r = leer(s), A = new Filter('tief', 150, .8), B = new Filter('band', 700, .7), C = new Filter('band', 2300, 1.2); for (let i = 0; i < l.length; i++) { const t = i / SR, h = t < 1.3 ? (t / 1.3) ** 2.4 : t < 2.7 ? 1 : Math.exp(-(t - 2.7) / .5), x = zufall() * 2 - 1; if (i % 64 === 0) B.set(t < 1.9 ? 820 : 620); const y = (A.n(x) * 2.6 + B.n(x) * .8 * h + C.n(x) * .35 * h * h) * h; l[i] = y; r[i] = y; } for (let i = 0; i < 9; i++) for (const d of [0, .055]) { const t = 1.25 + i * .19 + d, k = i < 8 ? .8 : .4; wumm(l, t, 170, 70, .015, .035, k); wumm(r, t, 170, 70, .015, .035, k); rausch(l, t, 'band', 1700, 1.4, .001, .014, .4 * k); rausch(r, t, 'band', 1800, 1.4, .001, .014, .4 * k); } return fertig([satt(l, 1.3), satt(r, 1.3)], .9, SR, .2); },
+});
 // ---------- Publikum ----------
 const chor = (n, s, fn, spitze = .85) => { const L = leer(s, SRP), R = leer(s, SRP), tmp = leer(s, SRP); for (let i = 0; i < n; i++) { tmp.fill(0); const m = zufall() < .5, f = m ? rnd(105, 165) : rnd(190, 285), gr = m ? rnd(.92, 1.04) : rnd(1.08, 1.22); fn(tmp, f, gr, i); const p = rnd(.15, .85), d = rnd(.5, 1), l = Math.cos(p * Math.PI / 2) * d, r = Math.sin(p * Math.PI / 2) * d; for (let j = 0; j < tmp.length; j++) { L[j] += tmp[j] * l; R[j] += tmp[j] * r; } } return [L, R, spitze]; };
 const klatscher = (c, t, amp) => { const F = new Filter('band', rnd(900, 2100), 1.3, SRP), s = Math.round(t * SRP), n = .035 * SRP | 0; for (let i = 0; i < n; i++) c[(s + i) % c.length] += F.n(zufall() * 2 - 1) * Math.exp(-i / SRP / .007) * amp; };
