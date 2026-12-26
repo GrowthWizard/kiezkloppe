@@ -81,3 +81,33 @@ body[data-runde] #marken, body[data-runde] #ruf, body[data-runde] #ansage { disp
 /* Ton */
 #ton { min-width: 98px; border: 2.5px solid var(--ink); } #tonhinweis { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 9; margin: 0; background: var(--ink); color: var(--paper); padding: 9px 16px; font-size: 20px; font-weight: 600; text-align: center; pointer-events: none; } body[data-view="ring"]:not([data-runde]) #tonhinweis { bottom: 104px; } #tonhinweis[hidden] { display: none; }
 body[data-runde] #tonhinweis { top: 0; bottom: auto; padding: 4px 14px; font-size: 17px; }
+
+/* Hauptmenü, Pause und Tutorial-Abschluss: überklebte Plakatstreifen, der gewählte rutscht raus */
+#menue { position: fixed; inset: 0 auto 0 0; z-index: 6; width: min(560px, 46vw); padding: clamp(16px, 4vh, 48px) 0 clamp(16px, 4vh, 40px) clamp(20px, 4.5vw, 76px); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: clamp(12px, 2.4vh, 24px); }
+#menue h1 { font: 400 clamp(46px, 6.6vw, 124px)/.92 "Dela Gothic One", sans-serif; color: var(--gold); paint-order: stroke; -webkit-text-stroke: 14px var(--ink); transform: rotate(-3deg); transform-origin: 0 50%; hyphens: manual; }
+#menue[data-seite="haupt"] h1 { max-width: 5.2em; }
+#menue .satz { background: var(--ink); color: var(--paper); font-size: 22px; font-weight: 600; padding: 7px 13px 9px; }
+#menue ul { list-style: none; padding: 0; width: 100%; display: grid; gap: 8px; }
+#menue li button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: clamp(48px, 7.4vh, 70px); padding: 8px 18px 10px; background: var(--paper); border: 3px solid var(--ink); text-align: left; transition: transform .12s ease-out; }
+#menue strong { font: 400 clamp(20px, 2vw, 30px)/1 "Dela Gothic One", sans-serif; white-space: nowrap; } #menue li span { font: 600 20px/1.1 "Barlow Condensed", sans-serif; text-align: right; }
+#menue li button[aria-current] { background: var(--red); color: #fff; transform: translateX(22px) rotate(-1deg); outline: none; box-shadow: none; }
+#menue i { font: 400 15px/1 "Dela Gothic One", sans-serif; opacity: .55; padding: 0 7px; } #menue [aria-current] i { opacity: 1; } #menue em { font-style: normal; }
+#menue .fuss { background: var(--ink); color: var(--paper); font-size: 19px; font-weight: 600; padding: 7px 12px 9px; } #menue kbd, #aushang kbd { background: var(--gold); color: var(--ink); padding: 0 8px 1px; margin: 0 5px 0 0; font-weight: 700; } #menue .fuss kbd:not(:first-child) { margin-left: 4px; }
+body[data-menue] :is(header, #wer, nav, aside, #marken, #ruf, #ansage, #tipp, #touch, #aushang) { display: none !important; }
+body[data-menue]:not([data-menue="haupt"])::after { content: ""; position: fixed; inset: 0; z-index: 4; background: rgba(29, 20, 51, .72); }
+body[data-menue] #tonhinweis { left: auto; right: 16px; bottom: 16px; transform: none; }
+#ins_menue { margin-left: auto; border: 3px solid #fff; font-size: 20px; padding: 15px 18px 17px; background: transparent; color: #fff; } #ins_menue:hover { background: #fff; color: var(--ink); } #ins_menue + #los { margin-left: 0; }
+
+/* Tutorial: Aushang mit Abreißzetteln, jede geschaffte Übung reißt einen ab */
+body[data-schule] :is(#wer, nav, aside, #neu) { display: none; }
+#aushang { position: fixed; left: clamp(12px, 2vw, 34px); top: 54%; transform: translateY(-50%); width: min(400px, 32vw); background: var(--paper); border: 3px solid var(--ink); border-bottom: 0; padding: 18px 20px 0; }
+#aushang .nr { font-weight: 600; font-size: 19px; } #aushang h2 { font: 400 clamp(24px, 2.3vw, 36px)/1.05 "Dela Gothic One", sans-serif; margin: 4px 0 12px; text-wrap: balance; } #aushang .text { font-size: 23px; line-height: 1.38; min-height: 4.1em; } #aushang kbd { margin: 0 3px 0 0; white-space: nowrap; }
+#aushang .stand { --q: 0; margin-top: 14px; border: 3px solid var(--ink); padding: 8px 12px 10px; font: 400 20px/1 "Dela Gothic One", sans-serif; background: linear-gradient(90deg, var(--gold) calc(var(--q) * 100%), #ecdcb8 0); } #aushang[data-lob] .stand { background: #0b7f50; color: #fff; }
+#aushang .raus { font-size: 18px; margin: 10px 0 16px; }
+#aushang ol { list-style: none; padding: 0; margin: 0 -20px; display: grid; grid-template-columns: repeat(12, 1fr); border-top: 3px dashed var(--ink); }
+#aushang li { height: 92px; background: #fff6e0; border: solid var(--ink); border-width: 0 0 3px 2px; display: grid; place-items: center; } #aushang li:first-child { border-left: 0; }
+#aushang li span { writing-mode: vertical-rl; font: 600 18px/1 "Barlow Condensed", sans-serif; } #aushang li[data-z="dran"] { background: var(--gold); } #aushang li[data-z="offen"] span { text-decoration: line-through; }
+#aushang li[data-z="ab"] { animation: abreissen .5s ease-in forwards; } @keyframes abreissen { 25% { transform: translateY(8px) rotate(7deg); opacity: 1; } to { transform: translateY(150px) rotate(38deg); opacity: 0; visibility: hidden; } }
+@media (min-width: 1700px) and (min-height: 900px) { #aushang { zoom: 1.3; width: 400px; } #menue { width: 860px; } #menue li button { min-height: 86px; } #menue strong { font-size: 38px; } #menue li span { font-size: 28px; } #menue .fuss, #menue .satz { font-size: 27px; } }
+@media (max-width: 900px), (max-aspect-ratio: 11/10) { #menue { width: auto; right: 0; padding: 16px 34px 16px 14px; justify-content: flex-end; } #menue li button { min-height: 48px; } #aushang { top: 150px; transform: none; left: 8px; right: 8px; width: auto; padding: 10px 14px 0; } #aushang .text { font-size: 19px; min-height: 0; } #aushang h2 { font-size: 21px; margin-bottom: 6px; } #aushang ol { display: none; } #aushang .raus { display: none; } #aushang { border-bottom: 3px solid var(--ink); padding-bottom: 12px; } }
+@media (prefers-reduced-motion: reduce) { #menue li button { transition: none; } #aushang li[data-z="ab"] { animation: none; visibility: hidden; } }
