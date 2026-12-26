@@ -11,6 +11,7 @@
 </head>
 <body data-view="ring" data-ort="leo">
 <canvas id="gl" aria-label="3D-Vorschau. Ziehen dreht die Ansicht."></canvas>
+<div id="nacht" aria-hidden="true"></div>
 <header>
   <button id="zum_menue">Hauptmenü</button>
   <button id="wer_spielt" class="nur-ring">Pause</button>
@@ -24,7 +25,7 @@
   <ol id="super"></ol>
   <div id="demos" role="group" aria-label="Bewegung zeigen"></div>
 </section>
-<nav aria-label="Figur"><button data-k="figur" data-v="hotte">Hotte<small>Ringer</small></button><button data-k="figur" data-v="kalle">Kalle<small>Kurier</small></button><button data-k="figur" data-v="nico">Nico<small>Student</small></button><button data-k="figur" data-v="jule">Jule<small>Kiezmutter</small></button><button data-k="figur" data-v="generic">Generic<small>Mitte</small></button><button data-k="figur" data-v="tram">Yellow-Train<small>Straßenbahner</small></button><button data-k="figur" data-v="boyz">Boyz<small>Rudel</small></button></nav>
+<nav aria-label="Figur"><button data-k="figur" data-v="hotte">Hotte<small>Ringer</small></button><button data-k="figur" data-v="kalle">Liefernix<small>Kurier</small></button><button data-k="figur" data-v="nico">Nico<small>Student</small></button><button data-k="figur" data-v="jule">Jule<small>Kiezmutter</small></button><button data-k="figur" data-v="generic">Generic<small>Mitte</small></button><button data-k="figur" data-v="tram">T-Tram<small>Fahrdienst</small></button><button data-k="figur" data-v="boyz">Boyz<small>Rudel</small></button><button data-k="figur" data-v="trash">Trash<small>Nachtschicht</small></button><button data-k="figur" data-v="uschi">Uschi<small>Fernkampf</small></button><button data-k="figur" data-v="kaan">Kaan<small>Doppelpass</small></button></nav>
 <aside class="nur-ring"><button id="hilfe" aria-expanded="true" aria-controls="anleitung">Steuerung</button><dl id="anleitung"><div id="tasten"></div></dl></aside>
 <p id="tipp" hidden><kbd>E</kbd> Waffe schnappen</p>
 <div id="ansage" hidden aria-hidden="true"><b></b><strong></strong><span></span></div>
@@ -33,10 +34,10 @@
 <div id="marken" aria-hidden="true"></div>
 <div id="sieg" hidden role="status"><b></b><strong></strong><span></span></div>
 <section id="runde" hidden aria-labelledby="runde_t">
-  <div class="oben"><h1 id="runde_t">Wer haut mit?</h1><p id="stand" role="status"></p><button id="ins_menue">Hauptmenü</button><button id="los">Los jeht’s</button></div>
-  <div id="plakate"></div>
-  <div class="unten"><p><b>Controller</b> Stick wählt die Figur, □ Team, △ Spielart, ✕ bereit, ○ raus, L1 Hauptmenü.<br><b>Tastatur</b> A und D Figur, T Team, M Spielart, J bereit, Escape raus, H Hauptmenü.</p>
-    <p><b>Im Kampf</b> □ schnell, △ stark, R1 Spezial, ✕ springen, ○ greifen, L2 blocken, R2 rennen, L1 mit □ △ ○ Super, Options Pause.<br><b>Im Griff</b> □ Hebel, △ Wurf, ○ ins Publikum. Wer gepackt wird, kontert sofort mit ○.</p><div class="gruppe" role="group" aria-label="Spielart"><button data-k="gegner" data-v="3">Jeder gegen jeden</button><button data-k="gegner" data-v="2">2 gegen 2</button><button data-k="gegner" data-v="1">Nur wir</button></div></div>
+  <div class="links"><h1 id="runde_t">Wer haut mit?</h1><div class="gruppe" role="group" aria-label="Spielart"><button data-k="gegner" data-v="3">Alle gegen alle</button><button data-k="gegner" data-v="2">2 gegen 2</button><button data-k="gegner" data-v="1">Nur wir</button></div><div id="wand" role="listbox" aria-label="Figuren"></div></div>
+  <div class="mitte"><ol id="dabei" aria-label="Wer mitmacht"></ol><div id="buehne"><div id="namen" aria-hidden="true"></div></div></div>
+  <div class="rechts"><button id="ins_menue">Hauptmenü</button><article id="steck" aria-live="polite"></article></div>
+  <div class="unten"><button id="los">Los jeht’s</button><button id="misch">Gegner mischen</button><button id="tausch" hidden>Team wechseln</button><p id="stand" role="status"></p><p id="hilfe_wahl"></p></div>
 </section>
 <section id="aushang" hidden aria-label="Tutorial">
   <div class="blatt"><p class="nr"></p><h2></h2><p class="text"></p><p class="stand" role="status"></p><p class="raus"></p></div>
@@ -46,6 +47,7 @@
   <h1 id="menue_t"></h1><p class="satz"></p>
   <ul></ul>
   <p class="fuss"></p>
+  <button id="sprache" type="button" data-fest><kbd>E</kbd><span lang="en">Hold for English</span></button>
 </section>
 <p id="tonhinweis" role="status" hidden>Einmal klicken für Ton</p>
 <p id="load" role="status">Ring wird aufgebaut …</p>

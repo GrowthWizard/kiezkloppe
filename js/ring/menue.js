@@ -17,6 +17,7 @@ export function makeMenue({ eingabe, seiten, klang }) {
   const hoch = (r) => { klang('klick', .3); setze(api.i + r); }, quer = (r) => { const p = punkt(); if (!p.dreh) return; klang('klick', .4); p.dreh(r); werte(); };
   const nimm = (dev) => { const p = punkt(); if (!p.tu) return quer(1); klang('bereit', .5); p.tu(dev); }, zurueck = (dev) => { const s = S(); if (s.zurueck) { klang('klick', .4); s.zurueck(dev); } };
   const wer = (dev) => { if (api.dev !== dev) { api.dev = dev; hilfe(); } };
+  api.wer = wer;
   // Controller: Stick oder Steuerkreuz wählt, ✕ oder Options nimmt, ○ geht zurück
   api.knopf = (dev, i) => { wer(dev); if (i === 'hoch') hoch(-1); else if (i === 'runter') hoch(1); else if (i === 'links') quer(-1); else if (i === 'rechts') quer(1); else if (i === 0 || i === 9) nimm(dev); else if (i === 1) zurueck(dev); };
   api.taste = (e, k) => {

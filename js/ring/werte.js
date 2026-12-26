@@ -7,6 +7,9 @@ export const WERTE = {
   generic: { staerke: 4, vitalitaet: 5, ausdauer: 8, tempo: 10, nehmer: 4, griff: 9 },
   tram: { staerke: 7, vitalitaet: 9, ausdauer: 5, tempo: 2, nehmer: 10, griff: 7 },
   boyz: { staerke: 7, vitalitaet: 9, ausdauer: 6, tempo: 6, nehmer: 7, griff: 5 },
+  trash: { staerke: 7, vitalitaet: 7, ausdauer: 6, tempo: 6, nehmer: 8, griff: 6 },
+  uschi: { staerke: 5, vitalitaet: 6, ausdauer: 9, tempo: 6, nehmer: 5, griff: 9 },
+  kaan: { staerke: 7, vitalitaet: 7, ausdauer: 7, tempo: 7, nehmer: 6, griff: 6 },
 };
 export const WERT = [
   ['staerke', 'Stärke', 'Schaden mit Schlägen, Tritten und Würfen'],
@@ -30,6 +33,6 @@ export const F = {
 };
 export const PREIS = { j: 6, k: 12, l: 13, ' ': 5, e: 9, wurf: 14, hebel: 10, super: 0, rennen: 9 };
 // Ausgleich im Schlagabtausch: lange Tritte treffen öfter und kosten weniger Leben, kurze Fäuste etwas mehr
-export const REICHWEITE = { hotte: .88, generic: .69, kalle: 1.40, nico: 1.2, jule: 1.12, tram: 1.24, boyz: .87 };
+export const REICHWEITE = { hotte: .88, generic: .69, kalle: 1.40, nico: 1.2, jule: 1.12, tram: 1.24, boyz: .87, trash: 1.05, uschi: 1, kaan: 1.04 };
 // Laufende Zustände aus den Superfähigkeiten: Faktor auf Tempo, Angriffstakt, erlittenen und ausgeteilten Schaden
 export const RAUSCH = { turbo: { gehen: 1.45, rennen: 1.5, takt: 1.25 }, bier: { steckt: .5 }, trio: { teilt: 1.45 } };

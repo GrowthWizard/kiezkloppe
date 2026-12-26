@@ -1,10 +1,11 @@
-// Arenagefahren: Schrippenregen am Leopoldplatz, Zug unter der Warschauer Brücke.
-// Beide treffen alle gleich, kündigen sich an und haben einen Ausweg. Allein durch eine Gefahr geht niemand k. o.
+// Arenagefahren: Schrippenregen am Leopoldplatz, Zug unter der Warschauer Brücke, Bassdrop am Christopher Street Day.
+// Alle treffen jeden gleich, kündigen sich an und haben je einen eigenen Ausweg: weglaufen, blocken, springen. Allein durch eine Gefahr geht niemand k. o.
 import * as THREE from 'three';
 import { teil } from './super.js';
+import { FAHNE } from './orte.js';
 const V = THREE.Vector3, T2 = Math.PI * 2, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), rnd = (a, b) => a + Math.random() * (b - a), weich = (k) => k * k * (3 - 2 * k);
 // Alle Stellschrauben: Sekunden bis zur ersten und zwischen zwei Gefahren, Zahl der Schrippen, Windstärke, Können der Computergegner
-export const TAKT = { erste: [16, 24], pause: [28, 42] }, REGEN = { zahl: 14, abstand: .24, vorlauf: 2.4, schatten: 1.1, fall: .72, hoehe: 3.2, pow: 2.2 }, WIND = { warnung: 2.4, dauer: 2.1, tempo: 5.2, pow: 2.6 }, KI = .62;
+export const TAKT = { erste: [16, 24], pause: [28, 42] }, REGEN = { zahl: 14, abstand: .24, vorlauf: 2.4, schatten: 1.1, fall: .72, hoehe: 3.2, pow: 2.2 }, WIND = { warnung: 2.4, dauer: 2.1, tempo: 5.2, pow: 2.6 }, BASS = { vorlauf: 2.7, wellen: 4, abstand: 120 / 126, tempo: 4.7, pow: 1.8, hoechstens: 2 }, KI = .62;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function makeGefahr(w) {
@@ -67,6 +68,38 @@ export function makeGefahr(w) {
         end() { Z.visible = false; P.signal(false); w.licht?.(0); for (const o of [striche, blatt]) { group.remove(o); o.geometry.dispose(); o.material.dispose(); o.dispose(); } },
       };
     },
+    // Die Discokugel kommt runter, dann rollt der Bass in Ringen nach außen. Wer springt, bleibt stehen
+    csd() {
+      const kugel = new THREE.Group(), ball = new THREE.IcosahedronGeometry(.36, 3).toNonIndexed(), n = ball.attributes.position.count, farben = new Float32Array(n * 3), c = new THREE.Color(), muell = []; const m = (g, o) => { const q = new THREE.Mesh(g, new THREE.MeshBasicMaterial(o)); muell.push(q); return q; };
+      for (let i = 0; i < n; i += 3) { c.set(Math.random() < .42 ? '#fff6e0' : Math.random() < .5 ? '#b9b4d6' : FAHNE[Math.random() * 6 | 0]); for (let k = 0; k < 3; k++) c.toArray(farben, (i + k) * 3); } ball.setAttribute('color', new THREE.BufferAttribute(farben, 3));
+      const drehen = m(ball, { vertexColors: true }); kugel.add(drehen, m(new THREE.IcosahedronGeometry(.395, 3), { color: '#1d1433', side: THREE.BackSide })); const seil = m(new THREE.CylinderGeometry(.018, .018, 6, 6), { color: '#1d1433' }); seil.position.y = 3.3; kugel.add(seil); group.add(kugel);
+      // Eine Welle ist ein niedriger Regenbogenwall mit Tuschekante, der mit dem Radius wächst
+      const wall = new THREE.CylinderGeometry(1, 1, .34, 72, 8, true).translate(0, .17, 0).toNonIndexed(), P = wall.attributes.position, wf = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i += 6) { let y = 0; for (let k = 0; k < 6; k++) y += P.getY(i + k) / 6; const z = Math.min(7, y / .34 * 8 | 0); c.set(z === 0 || z === 7 ? '#1d1433' : FAHNE[6 - z]); for (let k = 0; k < 6; k++) c.toArray(wf, (i + k) * 3); } wall.setAttribute('color', new THREE.BufferAttribute(wf, 3));
+      const l = Array.from({ length: BASS.wellen }, (_, i) => { const o = m(wall, { vertexColors: true, side: THREE.DoubleSide }); o.visible = false; o.frustumCulled = false; group.add(o); return { T: BASS.vorlauf + i * BASS.abstand, o, r: 0, da: new Set() }; });
+      // Vorwarnung: ein Ring zieht sich dreimal im Takt zur Mitte zusammen
+      const zieh = m(new THREE.RingGeometry(.93, 1, 72).rotateX(-Math.PI / 2), { color: '#e0357f', transparent: true, opacity: 0, depthWrite: false }); zieh.position.y = .018; group.add(zieh);
+      const flecken = new THREE.InstancedMesh(new THREE.CircleGeometry(.24, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), 30), M = new THREE.Matrix4(); flecken.frustumCulled = false; for (let i = 0; i < 30; i++) flecken.setColorAt(i, c.set(FAHNE[i % 6])); group.add(flecken); muell.push(flecken);
+      const zahl = new Map(), ki = new Map(), schluss = l.at(-1).T + w.R / BASS.tempo; let t = 0, z = 0;
+      w.durchsage?.('Christopher Street Day', 'Bassdrop!', 'Spring über die Wellen.', '#8a3fc0'); klang('anlauf', .8); w.cheer(.5);
+      return {
+        u(dt) {
+          t += dt; const rein = weich(cl(t / 1.1)), weg = weich(cl((t - schluss - .2) / .9)), an = rein * (1 - weg), takt = Math.max(0, 1 - ((t - BASS.vorlauf) % BASS.abstand + BASS.abstand) % BASS.abstand * 3.2); kugel.position.y = 6.6 - 3.75 * an; drehen.rotation.y = t * 1.3; kugel.scale.setScalar(1 + (calm ? 0 : takt * .13));
+          for (let i = 0; i < 30; i++) { const a = i * 2.399 + (calm ? 0 : t * (i % 2 ? .5 : -.42)), q = (w.R - .3) * Math.sqrt((i + .5) / 30); M.makeScale(1.4, 1, .8).setPosition(Math.sin(a) * q, .016, Math.cos(a) * q); flecken.setMatrixAt(i, M); } flecken.instanceMatrix.needsUpdate = true; flecken.material.opacity = .5 * an;
+          const v = BASS.vorlauf - t, k = (v / (BASS.abstand * .85)) % 1; zieh.visible = v > 0 && v < BASS.abstand * 2.55; if (zieh.visible) { zieh.scale.set(.4 + 4.4 * k, 1, .4 + 4.4 * k); zieh.material.opacity = 1 - k * .7; const q = Math.ceil(v / (BASS.abstand * .85)); if (q !== z) { z = q; w.fx('wort', { x: 0, y: 0, z: 0 }, 1.7, '' + q); } }
+          for (const b of l) {
+            const u = t - b.T; if (u < 0) continue; if (!b.los) { b.los = true; klang('drop', 1); w.shake(calm ? 0 : .38); w.cheer(.2); } const alt = b.r; b.r = u * BASS.tempo; b.o.visible = b.r < w.R; if (!b.o.visible) continue; b.o.scale.set(b.r + .01, cl((w.R - b.r) * 2.2) * cl(b.r * 3, .2), b.r + .01); if (w.ende) continue;
+            for (const f of stehen()) {
+              const d = Math.hypot(f.p.x, f.p.z), x = d > .05 ? f.p.x / d : Math.sin(f.yaw + Math.PI), zz = d > .05 ? f.p.z / d : Math.cos(f.yaw + Math.PI); if (b.da.has(f) || d > b.r || (d < alt && alt > 0)) continue; b.da.add(f); if (f.held || f.floor || f.clip?.bound) continue;
+              if (f.y > .07) { f.gain(.12); w.fx('wort', f.p, 1.9, 'HOPP!'); continue; } if (f.blocking) { f.puste = Math.max(0, f.puste - 9); f.kv.set(x * 1.6, 0, zz * 1.6); f.play('blocktreffer'); w.fx('klein', f.p, 1.5, 'DICHT!'); continue; }
+              const n = zahl.get(f) || 0; if (n >= BASS.hoechstens) continue; if (w.wucht(null, f, x, zz, { pow: BASS.pow, clip: 'taumeln', heben: 1.7, wort: 'WUBB!', hoch: 1.5, blocken: false })) { zahl.set(f, n + 1); w.ruettel?.(f, .7); }
+            }
+          }
+          return t < schluss + 1.2;
+        },
+        ki(f) { const d = Math.hypot(f.p.x, f.p.z); for (const b of l) { const e = b.T - t + d / BASS.tempo; if (e < .16 || e > .42) continue; const s = ki.get(b) || ki.set(b, new Map()).get(b); if (!s.has(f)) s.set(f, Math.random() < KI ? rnd(.22, .36) : 0); if (e < s.get(f) && !f.busy && f.y <= 0) { s.set(f, 0); f.in.block = false; f.act(' '); } } },
+        end() { group.remove(kugel, zieh, flecken, ...l.map((b) => b.o)); for (const o of muell) { o.geometry.dispose(); o.material.dispose(); } flecken.dispose(); },
+      };
+    },
   };
   api.starte = () => { if (G) return; const P = w.platz?.(); if (!P || !START[P.id]) return; G = START[P.id](); G.art = P.id; G.platz = P; };
   api.leeren = () => { G?.end(); G = null; warte = rnd(...TAKT.erste); };
@@ -74,7 +107,7 @@ export function makeGefahr(w) {
   api.ki = (f) => { if (G && !f.held && !f.raus) G.ki(f); };
   api.update = (dt) => {
     if (G && G.platz !== w.platz()) api.leeren(); if (G) { if (G.u(dt) === false) { G.end(); G = null; warte = rnd(...TAKT.pause); } return; }
-    if (w.ende || !w.gefahren?.()) return; warte -= dt; if (warte < 0 && !w.spot && !w.sup.run.length) api.starte();
+    if (w.ende || !w.gefahren?.()) return; warte -= dt; if (warte < 0 && !w.spot && !w.sup.run.length && !w.tanz?.laeuft) api.starte();
   };
   return api;
 }

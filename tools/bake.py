@@ -283,22 +283,29 @@ def tram():
     T = koerper(H,(60,74,46,46)); f = T.f; J = H.J; x,y,z = T.P.T; neck = J['neck'][1]
     hide = lambda f,b: ((f['isArm'] > .5) & (f['arm'] < 1.75)) | ((f['isArm'] <= .5) & (b.P[:,1] < neck-.005) & (b.W[:,3:5].sum(1) < .5)) | (f['isLeg'] > .5)
     P = skin(H, '#d99b80', hide, cheek=.8, stubble=.35, age=.9) + eyes(H,'#5a7a94') + brows(H,'#6f6764',.048,.02,2)
-    # Hemd, Schlips, Dienstpullover
-    P.append(garment(T, oben(H,T,1.88,-.02), .010, '#b9d8f0', .007, seed=51, loose=.006)); P.append(garment(T, mn(y-(neck-.030), np.where(f['isArm'] > .4,-1,1)), .017, '#dcecf8', 0, hem=.012)); P.append(garment(T, aermelring(T,1.80,1.93), .019, '#dcecf8', .002))
-    # Gelbe Weste, gebaut wie der Wagen: Fensterband, Streifen, zwei Scheinwerfer
-    we = mn(oben(H,T,.22,-.070,hals=-.055), .40-f['isArm']); P.append(garment(T, we, .024, '#ffcf1a', .004, seed=52, hemcol='#23253a')); cy = J['chest'][1]
-    P.append(garment(T, mn(we, .046-np.abs(y-(cy+.035)), .28-f['isArm']), .0275, '#2b3350', .002, seed=52, hem=.005)); P.append(garment(T, mn(we, .0075-np.abs(y-(cy+.052)-.10*x), .27-f['isArm']), .0290, '#7fb4e0', .002, seed=52, hem=0)); P.append(garment(T, mn(we, .012-np.abs(y-(J['hips'][1]+.02))), .0275, '#f7f7f2', .002, seed=52, hem=.004))
-    for sx in (1,-1): zz = vorne(T,J['spine'][1]+.01,sx*.085,.025); c = V3([sx*.088,J['spine'][1]+.015,zz+.024]); R = rot(V3([0,1,0]),sx*.35); P.append(box(c,(.070,.055,.026),'spine','#23253a',R,.35)); P.append(ball(c+R@V3([0,0,.010]),(.026,.020,.012),'spine','#fffbe0',10,14)); P.append(box(c+V3([0,-.048,.0]),(.050,.018,.02),'spine','#ff4f2e',R,.4))
-    zz = vorne(T,J['spine'][1]+.01); P.append(box(V3([0,J['spine'][1]+.015,zz+.028]),(.060,.060,.014),'spine','#23253a',bevel=.3)); P.append(box(V3([0,J['spine'][1]+.015,zz+.036]),(.040,.012,.010),'spine','#ffcf1a',bevel=.3)); P.append(box(V3([0,J['spine'][1]+.015,zz+.036]),(.012,.040,.010),'spine','#ffcf1a',bevel=.3))
-    P.append(tube([[0,neck-.035,vorne(T,neck-.05,0,.02)+.020],[0,cy+.09,vorne(T,cy+.09)+.030]],[.012,.022],'chest','#23253a',8,.4))
-    # Zielanzeige im Rücken
-    by = cy+.10; bz = hinten(T,by,.05); P.append(box(V3([0,by-.015,bz-.030]),(.26,.075,.025),'chest','#14121c',bevel=.12)); [P.append(box(V3([-.085+i*.034,by-.015,bz-.044]),(.022,.030 if i%3 else .040,.006),'chest','#ffb01f',bevel=.3)) for i in range(6)]
-    # Diensthose, Schuhe, Schlüsselband
-    P.append(hose(H,T,'#2b3350',1.92,.013,.009,.022,53)); s,sole = shoes(H,T,'#17152a','#0b0911',1.80,.028,.011,.011); P += s; hp = T.P[np.argmin(np.abs(y-J['hips'][1]-.0)-x+9*(f['isArm'] > .05))]+V3([.035,-.03,.02]); P.append(ring(hp,.028,'hips','#d7dbe2',.004,rot(V3([0,1,0]),1.2))); P.append(box(hp+V3([.004,-.085,0]),(.010,.12,.030),'hips','#e2342f',bevel=.3)); P.append(box(hp+V3([.006,-.16,0]),(.012,.05,.05),'hips','#c9ced8',bevel=.3))
-    P.append(gloves(H,'#3a3f58',push=.004))
+    # Weißes Hemd, gelber Schlips
+    BL, GE, RE = '#1c2950', '#ffd200', '#eef1f4'; cy = J['chest'][1]; hy = J['hips'][1]
+    P.append(garment(T, oben(H,T,.4,-.02), .010, '#f7f7f2', .005, seed=51)); P.append(garment(T, mn(y-(neck-.030), np.where(f['isArm'] > .4,-1,1)), .019, '#ffffff', 0, hem=.012))
+    P.append(tube([[0,neck-.035,vorne(T,neck-.05,0,.02)+.022],[0,cy+.09,vorne(T,cy+.09)+.026],[0,cy-.10,vorne(T,cy-.10)+.026]],[.012,.020,.026],'chest',GE,8,.4)); P.append(ball([0,neck-.032,vorne(T,neck-.05,0,.02)+.026],(.020,.017,.012),'chest',GE,8,12))
+    # Dienstjacke im Blau des Fahrdienstes, Schultern im Gelb der Bahn, Reflexstreifen
+    ja = oben(H,T,1.90,-.075,.020,.30); lo = .006+.008*smooth(.2,1.6,arm_t(f)); P.append(garment(T, ja, .020, BL, .008, seed=52, loose=lo, hemcol=GE)); arm = np.where(f['isArm'] > .5,f['arm'],0)
+    P.append(garment(T, mn(ja, y-(cy+.050), .52-arm), .0230, GE, .008, seed=52, loose=lo, hem=.005)); P.append(garment(T, mn(ja, .013-np.abs(y-(cy+.044)), .3-f['isArm']), .0250, RE, .008, seed=52, loose=lo, hem=.003)); P.append(garment(T, mn(ja, .013-np.abs(y-(hy+.045)), .3-f['isArm']), .0245, RE, .008, seed=52, loose=lo, hem=.003))
+    for a0,a1,c in ((.50,.56,RE),(1.62,1.74,GE)): P.append(garment(T, aermelring(T,a0,a1), .026, c, .006, seed=52, loose=lo, hem=.003))
+    # Namensschild, Funkgerät, Liniennummer auf der Brust
+    xx = -.105; yy = cy-.005; P.append(box(V3([xx,yy,vorne(T,yy,xx)+.036]),(.075,.026,.008),'chest','#ffffff',rot(V3([0,1,0]),-.30),.2)); P.append(box(V3([xx,yy,vorne(T,yy,xx)+.041]),(.050,.006,.006),'chest',BL,rot(V3([0,1,0]),-.30),.2)); xx = .110; zz = vorne(T,yy,xx)+.046; P.append(box(V3([xx,yy,zz]),(.045,.075,.028),'chest','#14121c',rot(V3([0,1,0]),.30),.25)); P.append(tube([[xx,yy+.03,zz],[xx+.004,yy+.10,zz]],.005,'chest','#14121c',6)); P.append(ball([xx,yy+.012,zz+.016],(.007,.007,.004),'chest','#2fd07a',6,8))
+    # Zielanzeige im Rücken: M13, damit jeder weiß, welche Linie einen gerade überfährt
+    by = cy+.035; bz = hinten(T,by,.05); P.append(box(V3([0,by,bz-.040]),(.30,.118,.028),'chest','#14121c',bevel=.10)); Z = {'M':('10001','11011','10101','10001','10001'),'1':('010','110','010','010','111'),'3':('111','001','011','001','111')}; px = .0145; q = .108
+    for ch in 'M13':
+        for r_,row in enumerate(Z[ch]):
+            for c_,v in enumerate(row):
+                if v == '1': m = box(V3([q-c_*px,by+(2-r_)*px,bz-.056]),(px*.86,px*.86,.005),'chest','#ffab1a',bevel=.2); m.line[:] = 0; P.append(m)
+        q -= (len(Z[ch][0])+1)*px
+    # Diensthose mit gelber Biese, schwarze Schuhe, Wagenschlüssel am Bund
+    P.append(hose(H,T,BL,1.92,.013,.009,.022,53)); Ns = norm(T.lap(T.normals(),4)); leg = leg_t(f); P.append(garment(T, mn(hy+.03-y, 1.84-leg, np.where(f['isLeg'] > .5,1,-1), .11-np.abs(Ns[:,2]), np.where(x > 0,1,-1)*Ns[:,0]-.3), .0155, GE, .009, seed=53, loose=.022*smooth(.25,1.3,leg), hem=0))
+    s,sole = shoes(H,T,'#17152a','#0b0911',1.80,.028,.011,.011); P += s; hp = T.P[np.argmin(np.abs(y-hy)-x+9*(f['isArm'] > .05))]+V3([.040,-.05,.02]); P.append(ring(hp,.028,'hips','#d7dbe2',.004,rot(V3([0,1,0]),1.2))); P.append(box(hp+V3([.004,-.085,0]),(.010,.12,.030),'hips',GE,bevel=.3)); P.append(box(hp+V3([.006,-.16,0]),(.012,.05,.05),'hips','#c9ced8',bevel=.3))
     # Graue Haare, Walrossbart, Dienstmütze
     P.append(scalp(H,'#8f8a88',([-1.2,-.3,.3,.75,.95,1.6],[6.55,6.75,7.15,7.2,7.6,8.6]),.007)); schnauzer(H,P,['#9a9492','#b5afac','#86807e'],1.25,.066,.24,15)
-    ca = headshape(H,[0,8.02,.26],[1.12,.52,1.36],'#2b3350',lambda p: p[:,1]-(7.98-.05*p[:,2]),lambda p: p*V3([1,1,1])+V3([0,0,0])+np.stack([0*p[:,0],.10*smooth(.0,1.5,p[:,2]),0*p[:,0]],1),nu=26,nv=40); P.append(ca.hem(.01)); ba = headshape(H,[0,7.86,.26],[1.00,.52,1.30],'#ffcf1a',lambda p: np.minimum(p[:,1]-(7.70-.05*p[:,2]),(8.03-.05*p[:,2])-p[:,1]),nu=30,nv=40); P.append(ba.hem(.006)); P.append(box(H.map([[0,7.92,1.60]])[0]+V3([0,.0,.004]),(.040,.030,.010),'head','#f7f7f2',bevel=.4))
+    ca = headshape(H,[0,8.02,.26],[1.12,.52,1.36],'#1c2950',lambda p: p[:,1]-(7.98-.05*p[:,2]),lambda p: p*V3([1,1,1])+V3([0,0,0])+np.stack([0*p[:,0],.10*smooth(.0,1.5,p[:,2]),0*p[:,0]],1),nu=26,nv=40); P.append(ca.hem(.01)); ba = headshape(H,[0,7.86,.26],[1.00,.52,1.30],'#ffd200',lambda p: np.minimum(p[:,1]-(7.70-.05*p[:,2]),(8.03-.05*p[:,2])-p[:,1]),nu=30,nv=40); P.append(ba.hem(.006)); P.append(box(H.map([[0,7.92,1.60]])[0]+V3([0,.0,.004]),(.040,.030,.010),'head','#f7f7f2',bevel=.4))
     a = np.linspace(-1.05,1.05,17); rim = np.array([[[np.sin(t)*r*.90,7.64-.10*(r-1)*2.6+.08*np.sin(t)**2,.38+np.cos(t)*r*1.20] for r in (.94,1.06,1.18,1.28)] for t in a]); pp,F = grid(rim,close_v=False); br = Mesh(pp,F,one('head',len(pp)),'#14121c'); lo = br.copy(); lo.P[:,1] -= .05; lo.F = lo.F[:,::-1]; nr = 4; na = 17
     br = merge([br,lo]); k = na*nr; br.F = np.concatenate([br.F]+[np.array([[i*nr+3,(i+1)*nr+3,k+(i+1)*nr+3],[i*nr+3,k+(i+1)*nr+3,k+i*nr+3]]) for i in range(na-1)]); P.append(H.mapmesh(outward(br)))
     finish('tram',P,H,sole)
@@ -334,6 +341,108 @@ def boy(name, body, tone, jacke, akzent, haar='#17100f', kappe=None, kette=True,
 def boyz(): boy('boyz', dict(age=.08,muscle=.72,weight=.42,height=1.79), '#c98f63', '#20243c', '#f7f7f2', tasche='#a5742f')
 def boyz2(): boy('boyz2', dict(age=.05,muscle=.60,weight=.34,height=1.83), '#dba57c', '#c8232f', '#f7f7f2', haar='#241712', kappe='#f7f7f2', kette=False)
 def boyz3(): boy('boyz3', dict(age=.10,muscle=.70,weight=.62,height=1.77), '#b57a50', '#6d7486', '#d8ff3a', brille=True, details={'cheek/x-cheek-volume-incr':.4})
+
+# ---------- Kleine Schrift aus Klötzchen, für Schürze und Anzeigen ----------
+PIX = {'S':('111','100','111','001','111'),'P':('110','101','110','100','100'),'Ä':('101','010','101','111','101'),'T':('111','010','010','010','010'),'I':('1','1','1','1','1')}
+def schrift(P, wort, x0, y0, z, px, bone, color, dick=.004):
+    x = x0
+    for ch in wort:
+        for r_,row in enumerate(PIX[ch]):
+            for c_,v in enumerate(row):
+                if v == '1': xx = x+c_*px; yy = y0+(2-r_)*px; m = box(V3([xx,yy,z(xx,yy)]),(px*.96,px*.96,dick),bone,color,bevel=.1); m.line[:] = 0; P.append(m)
+        x += (len(PIX[ch][0])+1)*px
+
+# ---------- Trash Ta(l)ker: stellt nachts ab, was tagsüber keiner haben will ----------
+def trash():
+    H = Human(D, gender=1, age=.36, muscle=.52, weight=.74, prop=.5, height=1.80, details={'nose/nose-scale-horiz-incr':.35,'nose/nose-point-up':.3,'head/head-round':.4,'cheek/x-cheek-volume-incr':.5,'eyes/x-eye-bag-incr':.7,'ears/x-ear-scale-incr':.35,'expression/units/caucasian/eyebrows-left-up':.6,'expression/units/caucasian/mouth-corner-puller':.6})
+    T = koerper(H,(70,84,52,54)); f = T.f; J = H.J; x,y,z = T.P.T; neck = J['neck'][1]; cy = J['chest'][1]; hy = J['hips'][1]; sy = J['spine'][1]
+    hide = lambda f,b: ((f['isArm'] > .5) & (f['arm'] < 1.70)) | ((f['isArm'] <= .5) & (b.P[:,1] < cy+.02) & (b.W[:,3:5].sum(1) < .5)) | (f['isLeg'] > .5)
+    P = skin(H, '#e2a487', hide, cheek=.7, stubble=.6, age=.45) + eyes(H,'#5b7f4a') + brows(H,'#4a3020',.044,.0,1.5)
+    # Feinripp, darüber der karierte Bademantel mit Schalkragen und Kordel
+    P.append(garment(T, oben(H,T,.10,-.02,hals=-.075), .007, '#f4efe2', .004, seed=71)); off = .040+.42*np.maximum(0,y-(sy+.02)); vo = (z > J['chest'][2]-.01) & (f['isArm'] < .45); kante = np.where(vo, np.abs(x)-off, 1)
+    ja = mn(oben(H,T,1.80,-.10), kante); lo = .010+.022*smooth(.1,1.6,arm_t(f)); P.append(garment(T, ja, .017, '#6f8f3c', .012, pat=1, seed=72, loose=lo, hemcol='#4f6a28')); P.append(garment(T, aermelring(T,1.66,1.84), .040, '#efe3c4', .005, seed=72, hem=.012))
+    P.append(garment(T, mn(ja, np.where(vo, .040-(np.abs(x)-off), -1), y-(sy-.06)), .0265, '#efe3c4', .006, seed=72, loose=lo, hem=.012)); P.append(garment(T, mn(y-(neck-.035), np.where(f['isArm'] > .4,-1,1), np.where(z > J['neck'][2]+.02,np.abs(x)-.045,1)), .030, '#efe3c4', 0, hem=.016))
+    P.append(garment(T, guertelband(T,sy-.035,.019), .040, '#c9472f', .003, hem=.010)); k = V3([.02,sy-.035,vorne(T,sy-.035)+.062]); P.append(ball(k,(.032,.026,.020),'spine','#c9472f',10,12))
+    for dx,l in ((-.012,.21),(.035,.27)): P.append(tube(bez(k,k+V3([dx,-.08,.03]),k+V3([dx*2.4,-l,.010]),n=7),.010,'hips','#c9472f',7)); P.append(ball(k+V3([dx*2.4,-l-.012,.010]),(.016,.022,.016),'hips','#efe3c4',8,10))
+    # Gestreifte Schlafanzughose, Tennissocken, Badelatschen
+    P.append(hose(H,T,'#a9c8ea',1.72,.012,.011,.030,73))
+    for a in np.arange(.10,1.68,.16): P.append(garment(T, beinring(T,a,a+.055), .0145, '#3f63b5', .011, seed=73, loose=.030*smooth(.25,1.3,leg_t(f)), hem=0))
+    P.append(garment(T, beinring(T,1.60,1.99), .010, '#fbf7ec', .005, pat=4)); P.append(garment(T, beinring(T,1.68,1.72), .014, '#c9472f', .002, hem=.003)); s,sole = shoes(H,T,'#fbf7ec','#2447a8',1.96,.034,.010,.020); P += s
+    for S in 'LR': zz = lerp(J['foot'+S][2],J['toe'+S][2],.72); q = T.P[(T.W[:,[BI['foot'+S],BI['toe'+S]]].sum(1) > .5)&(np.abs(T.P[:,2]-zz) < .016)]; cx = (q[:,0].min()+q[:,0].max())/2; rx = (q[:,0].max()-q[:,0].min())/2+.022; ry = q[:,1].max()+.024; a = np.linspace(-.1,np.pi+.1,14); P.append(tube(np.stack([cx+np.cos(a)*rx,np.maximum(-.02,np.sin(a)*ry),np.full(14,zz)],1),.034,'foot'+S,'#2447a8',8,.32))
+    P.append(gloves(H,'#ff8a1f',push=.006))
+    # Wollmütze mit Stirnlampe: gesehen werden will er nicht, sehen schon
+    P.append(scalp(H,'#4a3020',([-1.2,-.3,.3,.75,.95,1.6],[6.6,6.8,7.15,7.2,7.6,8.6]),.008)); m = headshape(H,[0,7.98,.26],[.98,.88,1.32],'#2c2f45',lambda p: p[:,1]-(7.74-.10*p[:,2]),nu=22,nv=36); m.pat[:] = 4; P.append(m); r_ = headshape(H,[0,7.86,.26],[1.04,.50,1.37],'#23253a',lambda p: np.minimum(p[:,1]-(7.68-.10*p[:,2]),(7.98-.10*p[:,2])-p[:,1]),nu=30,nv=36); r_.hem(.01); r_.pat[:] = 4; P.append(r_)
+    g_ = headshape(H,[0,7.98,.26],[1.055,.62,1.40],'#e8452f',lambda p: np.minimum(p[:,1]-(7.96-.02*p[:,2]),(8.12-.02*p[:,2])-p[:,1]),nu=34,nv=36); g_.hem(.006); P.append(g_); c = H.map([[0,8.03,1.72]])[0]; P.append(box(c,(.058,.044,.030),'head','#17151f',bevel=.25)); P.append(ball(c+V3([0,0,.017]),(.020,.019,.010),'head','#fff3a0',10,14)); P.append(ring(c+V3([0,0,.018]),.021,'head','#d7dbe2',.004))
+    # Die Matratze trägt er auf dem Rücken, sie hängt als Anbau in js/ring/kiez.js; hier nur die Gurte
+    P.append(garment(T, mn(.017-np.abs(np.abs(x)-.120), y-(cy-.12), np.where(f['isArm'] > .6,-1,1)), .044, '#e8452f', 0, hem=.008)); finish('trash',P,H,sole)
+
+# ---------- Pfandgräfin Uschi: Fernkämpferin im Aktivrollstuhl, seit gestern wach. Der Rollstuhl ist ein eigenes Teil (kiez.js), damit sich die Räder drehen ----------
+def fleck(T, c, r, push, color, seed=0, arm=False, **k):
+    """Fleck oder Flicken: unregelmäßiger Kreis um den Punkt c auf der Kleidung"""
+    d = np.linalg.norm(T.P-c,axis=1); return garment(T, mn(r*(1+.30*noise(T.P*38+seed))-d, np.where((T.f['isArm'] > .5) == arm,1,-1)), push, color, 0, hem=0, **k)
+def uschi():
+    H = Human(D, gender=0, age=.70, muscle=.58, weight=.66, prop=.5, height=1.68, details={'cheek/x-cheek-bones-incr':.4,'chin/chin-prominent-incr':.3,'nose/nose-point-up':.2,'mouth/mouth-scale-horiz-incr':.3,'cheek/x-cheek-volume-incr':.3,'eyes/x-eye-bag-incr':.9,'expression/units/caucasian/eyebrows-left-up':.7,'expression/units/caucasian/mouth-corner-puller':.45})
+    T = koerper(H,(66,80,50,50)); f = T.f; J = H.J; x,y,z = T.P.T; neck = J['neck'][1]; cy = J['chest'][1]; hy = J['hips'][1]; sy = J['spine'][1]
+    hide = lambda f,b: ((f['isArm'] > .5) & (f['arm'] < 1.35)) | ((f['isArm'] <= .5) & (b.P[:,1] < neck-.045) & (b.W[:,3:5].sum(1) < .5)) | (f['isLeg'] > .5)
+    P = skin(H, '#d99b80', hide, lips='#b8485a', cheek=1.0, age=1.0) + eyes(H,'#3f8f86') + brows(H,'#6a3a22',.042,-.01,2.4)
+    # Ausgeleiertes Ringelshirt, ausgeblichene Jeansjacke mit Flicken und ungleich hochgekrempelten Ärmeln
+    sh = oben(H,T,.5,-.05,hals=-.055); P.append(garment(T, sh, .007, '#e6dcc2', .009, seed=81))
+    for i in range(12): yy = hy-.01+i*.042; P.append(garment(T, mn(sh, .010-np.abs(y-yy), .35-f['isArm']), .0088, '#b8604a', .009, seed=81, hem=0))
+    bis = np.where(x > 0,1.18,1.40); ja = mn(oben(H,T,1.6,-.05,.085,.24), bis-arm_t(f)); lo = .012+.018*smooth(.1,1.3,arm_t(f)); P.append(garment(T, ja, .015, '#5f7ba6', .019, seed=82, loose=lo, ink=1.5, hemcol='#93a6bf')); P.append(garment(T, mn(arm_t(f)-(bis-.13), bis+.03-arm_t(f), np.where(f['isArm'] > .5,1,-1)), .040, '#8ea3c2', .010, seed=82, hem=.010)); P.append(garment(T, mn(y-(neck-.032), np.where(f['isArm'] > .4,-1,1), np.where(z > J['neck'][2]+.02,np.abs(x)-.050,1)), .030, '#5f7ba6', .006, hem=.014, hemcol='#93a6bf'))
+    for sx,t,col in ((1,.86,'#c4803a'),(-1,.55,'#8a4a63')): m = np.where((f['isArm'] > .5)&(np.sign(x) == sx), np.abs(f['arm']-t)+np.maximum(0,z-J['chest'][2])*6, 9); P.append(fleck(T,T.P[m.argmin()],.050,.034,col,3,True,pat=1))
+    # Schürze: ein Träger ist ab, dafür Kaffee, Ketchup und Senf drauf
+    sc = mn(.155-.35*np.maximum(0,y-cy+.02)-np.abs(x-.012), (cy+.075+.22*x)-y, np.where(z > J['chest'][2]-.02,1,-1), np.where(f['isArm'] > .4,-1,1), np.where(f['isLeg'] > .5,np.minimum(.70-f['leg'],(z-J['thighL'][2]-.01)*6),1)); P.append(garment(T, sc, .030, '#dcae48', .010, seed=83, hem=.012, hemcol='#a8503a')); P.append(garment(T, guertelband(T,sy-.03,.012), .036, '#a8503a', .004, hem=.006))
+    P.append(garment(T, mn(.012-np.abs(x-.095-.02*(y > cy+.12)), y-(cy+.06), np.where((f['isArm'] > .5)|((z < J['chest'][2]-.02)&(y < neck-.07)),-1,1)), .032, '#dcae48', 0, hem=.006)); px = .0135; schrift(P,'SPÄTI',-8.0*px,cy-.035,lambda a,b: vorne(T,b,a,.022)+.036,px,'chest','#1d1433')
+    for u,v,r,col in ((-.085,sy+.045,.034,'#7a4a28'),(-.050,sy+.018,.020,'#7a4a28'),(.070,sy+.055,.024,'#a5321f'),(.095,hy+.055,.030,'#7a4a28'),(.020,hy+.030,.022,'#e8d27a'),(-.090,hy+.020,.026,'#a5321f')): P.append(fleck(T,V3([u,v,vorne(T,v,u)]),r,.0335,col,u*90))
+    # Bauchtasche fürs Wechselgeld
+    a = T.P[np.argmin(np.abs(y-hy-.03)-x+9*(f['isArm'] > .05))]; c = a+V3([.030,.0,.04]); P.append(box(c,(.06,.10,.15),'hips','#3a3448',bevel=.25)); P.append(box(c+V3([.031,.02,0]),(.006,.008,.11),'hips','#d9b25a',bevel=.2)); P.append(ball(c+V3([.036,.02,.055]),(.008,.008,.008),'hips','#d9b25a',8,8))
+    # Beutelige Jogginghose mit Knieflicken, zwei verschiedene Schuhe, fingerlose Strickhandschuhe
+    P.append(hose(H,T,'#5a5568',1.86,.014,.020,.034,84)); m = np.where((f['isLeg'] > .5)&(x > 0), np.abs(f['leg']-1.0)-z*3, 9); P.append(fleck(T,T.P[m.argmin()],.060,.058,'#c4803a',7,pat=1)); P.append(garment(T, beinring(T,1.70,1.97), .008, '#d8ff8a', .004, pat=4)); s,sole = shoes(H,T,'#a83a2c','#d8cdb4',1.88,.030,.012,.013,laces='#e6dcc2')
+    for q in s:
+        l = q.P[:,0] < 0; dunkel = q.C.mean() < .35; q.C[l] = hexc('#2f7f6a') if dunkel else q.C[l]
+    P += s; g = gloves(H,'#7d6a86',push=.007); fing = np.minimum(np.linalg.norm(g.P-J['handL'],axis=1),np.linalg.norm(g.P-J['handR'],axis=1)); g.pat[:] = 4; P.append(g.clip(.088-fing).hem(.006,'#c4803a'))
+    # Kupferlocken mit grauem Ansatz, zerrauft, oben ein halb aufgelöster Dutt mit Stift. Brille mit Klebeband, nur noch ein Ohrring
+    P.append(scalp(H,'#a39488',([-1.2,-.3,.3,.7,.95,1.3,1.6],[6.6,6.75,7.10,7.15,7.62,7.9,8.15]),.014)); r2 = np.random.default_rng(5)
+    for i in range(120):
+        u = (i+.5)/120; th = np.arccos(1-1.55*u); ph = i*2.39996+r2.uniform(-.25,.25); w = 1+r2.uniform(-.06,.20); q = V3([np.sin(th)*np.sin(ph)*1.02*w,7.72+np.cos(th)*.98*w,.14+np.sin(th)*np.cos(ph)*1.22*w])
+        if q[2] > .95 and q[1] < 8.02: continue
+        if q[1] < 7.6 and q[2] > .55: continue
+        P.append(H.mapmesh(ball(q,V3([.20,.17,.20])*r2.uniform(.65,1.35),'head','#a39488' if q[1] > 8.35 and i%3 else ['#c4602f','#a8472a','#cf7a48','#8f3f26'][i%4],6,8)))
+    for i in range(46):
+        th = r2.uniform(.25,1.75); ph = r2.uniform(0,6.283); d = V3([np.sin(th)*np.sin(ph),np.cos(th)*.95,np.sin(th)*np.cos(ph)]); o = V3([0,7.72,.14])
+        if d[2] > .35 and d[1] < .45: continue
+        v = V3([r2.uniform(-.25,.25),r2.uniform(-.30,.20),r2.uniform(-.2,.2)]); P.append(lock(H,[o+d*V3([.95,.95,1.15]),o+d*V3([1.28,1.25,1.42])+v*.4,o+d*V3([1.42,1.36,1.55])+v*1.5],.060,['#c4602f','#a39488','#cf7a48'][i%3],n=6,seg=5))
+    for i in range(22): th = np.arccos(1-2*(i+.5)/22); ph = i*2.39996; P.append(H.mapmesh(ball(V3([.16+.33*np.sin(th)*np.sin(ph),8.92+.27*np.cos(th),-.12+.33*np.sin(th)*np.cos(ph)]),V3([.17,.15,.17])*r2.uniform(.8,1.2),'head',['#c4602f','#a8472a','#cf7a48'][i%3],6,8)))
+    P.append(tube(H.map([[-.52,9.02,-.10],[.86,8.82,-.05]],20),.0065,'head','#e8c34a',6)); P += [lock(H,[V3([a_,8.02,1.24]),V3([a_*1.3+.05,7.86,1.52]),V3([a_*1.5+b_,7.50,1.56])],.040,'#c4602f',n=7,seg=5) for a_,b_ in ((.22,.10),(-.34,-.12),(-.12,.02))]
+    P += glasses(H, lambda a: (.235*np.sign(np.cos(a))*abs(np.cos(a))**.75, .175*np.sign(np.sin(a))*abs(np.sin(a))**.8), '#12b0a6', None, .026, .325, 7.27, 1.63); P.append(H.mapmesh(ball([0,7.34,1.70],[.085,.065,.060],'head','#f4efe2',8,10)))
+    e = H.map([[.86,6.86,.42]])[0]; P.append(ring(e+V3([.004,-.030,0]),.026,'head','#ffcf3f',.0045,rot(V3([0,1,0]),np.pi/2*.8)))
+    finish('uschi',P,H,sole)
+
+# ---------- Almanci-Kaan vom Kotti: gepflegt bis in die Bartkante, Lederjacke, Block für Falschparker in der Brusttasche ----------
+def kaan():
+    H = Human(D, gender=1, age=.22, muscle=.68, weight=.50, prop=.62, height=1.82, details={'nose/nose-hump-incr':.35,'chin/chin-prominent-incr':.35,'head/head-square':.2,'expression/units/caucasian/eyebrows-left-up':.45,'expression/units/caucasian/mouth-corner-puller':.6})
+    T = koerper(H,(66,80,50,50)); f = T.f; J = H.J; x,y,z = T.P.T; neck = J['neck'][1]; cy = J['chest'][1]; hy = J['hips'][1]; sy = J['spine'][1]
+    hide = lambda f,b: ((f['isArm'] > .5) & (f['arm'] < 1.70)) | ((f['isArm'] <= .5) & (b.P[:,1] < neck-.045) & (b.W[:,3:5].sum(1) < .5)) | (f['isLeg'] > .5)
+    P = skin(H, '#cf9a72', hide, cheek=.35, stubble=.2, age=.22) + eyes(H,'#4a2f1a') + brows(H,'#1c1310',.046,.02,1.1)
+    # Weißes Shirt, bordeauxrote Lederjacke mit Kragen, Reißverschluss und Bund
+    P.append(garment(T, oben(H,T,.4,.035,hals=-.045), .007, '#fbf7ec', .005, seed=91)); ja = oben(H,T,1.84,-.005,.062,.20); lo = .009+.012*smooth(.1,1.5,arm_t(f)); P.append(garment(T, ja, .017, '#8e2a52', .013, seed=92, loose=lo, ink=1.5, hemcol='#5e1a36'))
+    vo = (z > J['chest'][2]-.01) & (f['isArm'] < .45); off = .062+.20*np.maximum(0,y-cy); P.append(garment(T, mn(ja, np.where(vo,.011-(np.abs(x)-off),-1)), .0225, '#d8d2e6', .013, seed=92, loose=lo, hem=0)); P.append(garment(T, mn(ja, np.where(vo,.075-(np.abs(x)-off),-1), y-(cy+.035), (neck-.03)-y), .030, '#a8386a', .010, seed=92, loose=lo, hem=.010, hemcol='#5e1a36'))
+    P.append(garment(T, mn(y-(neck-.040), np.where(f['isArm'] > .4,-1,1), np.where(z > J['neck'][2]+.02,np.abs(x)-.050,1)), .034, '#a8386a', 0, hem=.014, hemcol='#5e1a36')); P.append(garment(T, mn(guertelband(T,hy+.018,.024), np.where(vo,np.abs(x)-.066,1)), .036, '#5e1a36', .004)); P.append(garment(T, aermelring(T,1.72,1.88), .032, '#5e1a36', .004))
+    for sx in (1,-1): P.append(garment(T, mn(.007-np.abs(y-(sy+.02)-.55*(np.abs(x)-.13)), np.where(vo&(np.sign(x) == sx),1,-1), np.abs(x)-.090, .165-np.abs(x)), .042, '#d8d2e6', 0, hem=0))
+    # Block und Stift: Falschparker werden notiert
+    yy = cy+.005; c = V3([.118,yy,vorne(T,yy,.118)+.050]); P.append(box(c,(.062,.082,.012),'chest','#fff6e0',bevel=.1)); P.append(box(c+V3([0,.036,.004]),(.064,.012,.014),'chest','#2f56c8',bevel=.1)); P.append(box(c+V3([.026,.030,.009]),(.009,.085,.009),'chest','#ffc02e',rot(V3([0,0,1]),-.12),.2))
+    # Feine Kette
+    for i in range(21): a = (i/20-.5)*2; q = V3([a*.074,neck-.040-.040*(1-a*a),0]); q[2] = vorne(T,max(q[1],neck-.10),q[0],.02)+.013 if abs(a) < .8 else J['neck'][2]+.055*(1.1-abs(a))/.3; P.append(ball(q,(.0062,.0055,.0055),'chest','#ffcf3f',6,8))
+    # Dunkle Jeans mit Umschlag, Gürtel, Schlüsselbund, weiße Turnschuhe ohne einen Kratzer
+    P.append(hose(H,T,'#26304f',1.80,.012,.010,.014,93)); P.append(garment(T, beinring(T,1.68,1.80), .030, '#6d83b5', .004, seed=93, hem=.008)); P.append(garment(T, beinring(T,1.70,1.97), .006, '#f7f7f2', .003)); s,sole = shoes(H,T,'#ffffff','#f3efe4',1.88,.036,.013,.014,laces='#dfe3ee'); P += s
+    hp = T.P[np.argmin(np.abs(y-hy+.01)-x+9*(f['isArm'] > .05))]+V3([.028,-.02,.03]); P.append(ring(hp,.026,'hips','#d7dbe2',.004,rot(V3([0,1,0]),1.2)))
+    for i in range(4): a = -.6+i*.4; P.append(box(hp+V3([.006*(i%2),-.045-.010*(i%2),.022*np.sin(a)*2]),(.006,.046,.016),'hips',['#d9b44a','#c9ced8'][i%2],rot(V3([1,0,0]),a*.5)))
+    # Übergang auf null, Tolle nach hinten, Vollbart mit dem Lineal, Sonnenbrille ins Haar geschoben
+    P.append(scalp(H,'#4a332a',([-1.2,-.3,.3,.7,.95,1.6],[7.05,7.10,7.38,7.32,7.74,8.4]),.003)); P.append(scalp(H,'#1c1310',([-1.2,-.6,.2,.8,1.05,1.3,1.6],[7.72,7.66,7.70,7.80,7.86,7.93,8.3]),.014))
+    for i in range(45): u = (i%9-4)/4; v = (i//9)/4; p = V3([u*.72,8.34-.24*u*u+.10*v,1.16-1.35*v]); P.append(lock(H,[p+V3([0,-.05,.14]),p+V3([.01,.27-.06*v,.02]),p+V3([.02,.20,-.46])],.125,['#1c1310','#33231c','#271a15'][i%3],n=7,flat=.6))
+    P.append(bart(H,'#1c1310',.050,([.45,.62,.80,1.1,1.30,1.48,1.7],[7.30,7.08,6.74,6.58,6.68,6.90,6.90]))); schnauzer(H,P,['#1c1310','#2b1e18'],.8,.036,.07,11)
+    P += glasses(H, lambda a: (.225*np.sign(np.cos(a))*abs(np.cos(a))**.6, .150*np.sign(np.sin(a))*abs(np.sin(a))**.7), '#ffcf3f', '#241d35', .018, .32, 8.36, 1.52)
+    finish('kaan',P,H,sole)
 
 # ---------- Publikum: acht Menschen, je rund 6000 Dreiecke, Kleidung einfärbbar (Slot 10 oben, 11 unten, 12 Haar) ----------
 def zuschauer(name, body, tone, top='hoodie', legs='jeans', hair='short', hat=None, beard=False, glass=False, brow='#4a2f20', lips=None, age=.3, details={}):
@@ -384,5 +493,5 @@ CROWD = {
  'z10': lambda: zuschauer('z10', dict(gender=1,age=.15,muscle=.42,weight=.30,african=.25,height=1.77), '#dcae88', 'jacke', hat='cap', hair='short', glass=True, brow='#17100c'),
  'z11': lambda: zuschauer('z11', dict(gender=1,age=.5,muscle=.5,weight=.86,height=1.87), '#e0ab90', 'mantel', hat='beanie', hair=None, beard=True, glass=True, brow='#7a5a40', age=.7),
  'z12': lambda: zuschauer('z12', dict(gender=0,age=.2,muscle=.6,weight=.36,african=.4,height=1.78), '#a5714f', 'tee', hat='beanie', hair='long', brow='#1a100c', lips='#9a3048')}
-todo = sys.argv[2:] or ['hotte','kalle','nico','jule','generic','tram','boyz','boyz2','boyz3',*CROWD]
+todo = sys.argv[2:] or ['hotte','kalle','nico','jule','generic','tram','boyz','boyz2','boyz3','trash','uschi','kaan',*CROWD]
 for n in todo: (CROWD.get(n) or globals()[n])()

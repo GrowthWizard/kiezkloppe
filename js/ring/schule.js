@@ -13,7 +13,7 @@ export const UEBUNGEN = [
   { id: 'j', zettel: 'Schnell', titel: 'Schnell zuhauen', ziel: 3, puppe: 'steht', text: (z) => `Geh nah ran und drück ${k(z.j)}. Mehrmals hintereinander gibt eine Kombi.` },
   { id: 'k', zettel: 'Stark', titel: 'Jetzt mit Wumms', ziel: 2, puppe: 'steht', text: (z, t, c) => `${k(z.k)} ist langsamer, tut aber mehr weh: ${c.moves[1]}.` },
   { id: 'l', zettel: 'Spezial', titel: 'Dein eigenes Ding', ziel: 1, puppe: 'steht', text: (z, t, c) => (c.l === 'ziehen' ? `${k(z.l)} holt ein Sterni aus dem Kasten, nochmal ${k(z.l)} haut damit zu.` : `${k(z.l)} kann nur deine Figur: ${c.moves[2]}.`) },
-  { id: 'sprung', zettel: 'Sprung', titel: 'Tritt aus der Luft', ziel: 1, puppe: 'steht', text: (z) => `${k(z[' '])} springt. Drück in der Luft sofort ${k(z.j)}. Aus dem Rennen klappt es auch.` },
+  { id: 'sprung', zettel: 'Sprung', titel: 'Angriff aus der Luft', ziel: 1, puppe: 'steht', text: (z) => `${k(z[' '])} springt. Drück in der Luft sofort ${k(z.j)}. Aus dem Rennen klappt es auch.` },
   { id: 'block', zettel: 'Block', titel: 'Mach dicht', ziel: 3, puppe: 'haut', text: (z) => `${k(z.block)} halten blockt Schläge von vorn. Erst im letzten Moment gedrückt, taumelt der andere.` },
   { id: 'wurf', zettel: 'Wurf', titel: 'Pack zu und wirf', ziel: 1, puppe: 'steht', text: (z) => `Nah ran, ${k(z.e)} packt zu. Dann ${k(z.k)} für den Wurf.` },
   { id: 'hebel', zettel: 'Hebel', titel: 'Bis es knarzt', ziel: 1, puppe: 'steht', text: (z) => `Wieder ${k(z.e)} zupacken, dann ${k(z.j)} für den Hebel. Kurz halten lassen.` },
@@ -41,7 +41,7 @@ export function makeSchule({ eingabe, klang, fertig }) {
   api.binde = (fight) => {
     P = fight.list.find((f) => f.id === api.figur); G = fight.list.find((f) => f.id === api.gegner); const an = (f, n, danach) => { const alt = f[n].bind(f); f[n] = (...a) => { const r = alt(...a); danach(r, a); return r; }; }, act = P.act.bind(P);
     P.act = (q) => { taste = q; act(q); }; G.think = puppe;
-    an(G, 'schaden', (_, [, o]) => { if (o?.von !== P) return; const id = U().id, n = P.clip?.n; if (id === 'sprung' ? n === 'flykick' : id === 'flasche' ? n === 'flasche' : id === taste && 'jkl'.includes(id) && n !== 'flykick') plus(); });
+    an(G, 'schaden', (_, [, o]) => { if (o?.von !== P) return; const id = U().id, n = P.clip?.n; if (id === 'sprung' ? n === 'flykick' || n === 'ramme' : id === 'flasche' ? n === 'flasche' : id === taste && 'jkl'.includes(id) && n !== 'flykick' && n !== 'ramme') plus(); });
     an(P, 'abwehr', (r) => { if (r && U().id === 'block') plus(); }); an(P, 'konter', () => { if (U().id === 'konter') plus(); }); beginn();
   };
   // Das Gegenüber: steht still, haut im Takt zu oder packt zu, je nach Übung

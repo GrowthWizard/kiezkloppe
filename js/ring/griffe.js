@@ -77,6 +77,7 @@ export const GRIFF = {
   guillotine: ['Guillotine', 'KOPP ZU!'], abfuehren: ['Abführgriff', 'MITKOMMEN!'], flughebel: ['Fliegender Armhebel', 'ANFLUG!'], dreieck: ['Dreieckswürger', 'DREIECK!'], wuerger: ['Rückenwürger', 'JANZ RUHIG!'],
   armhebel: ['Armhebel', 'ARM LANG!'], schulterhebel: ['Schulterhebel', 'KNOTEN REIN!'], fusshebel: ['Fußhebel', 'SCHUH AUS!'], kniehebel: ['Kniehebel', 'KNIE JRADE!'], reiten: ['Reitsitz mit Fäusten', 'SITZT!'], ellbogensturz: ['Ellbogensturz', 'VON OBEN!'],
 };
+GRIFF.muellab = ['Müllsack drauf', 'RAUSJEBRACHT!'];
 export const TEIL = { arm: 'Arm', bein: 'Bein', nacken: 'Nacken' };
 // Wer kann was. n = Stick neutral, v = zum Gegner, z = vom Gegner weg
 export const REPERTOIRE = {
@@ -86,5 +87,9 @@ export const REPERTOIRE = {
   nico: { wurf: { n: 'schulterwurf', v: 'einbeiner', z: 'opferwurf' }, hebel: { n: 'guillotine', v: 'abfuehren', z: 'dreieck' }, hinten: { wurf: 'rueckwurf', hebel: 'wuerger' }, boden: { kopf: 'schulterhebel', beine: 'fusshebel', hart: 'reiten' } },
   jule: { wurf: { n: 'sichel', v: 'takedown', z: 'opferwurf' }, hebel: { n: 'abfuehren', v: 'guillotine', z: 'dreieck' }, hinten: { wurf: 'rueckwurf', hebel: 'wuerger' }, boden: { kopf: 'armhebel', beine: 'fusshebel', hart: 'ellbogensturz' } },
   tram: { wurf: { n: 'ueberwurf', v: 'einbeiner', z: 'schulterwurf' }, hebel: { n: 'abfuehren', v: 'abfuehren', z: 'guillotine' }, hinten: { wurf: 'rueckwurf', hebel: 'wuerger' }, boden: { kopf: 'schulterhebel', beine: 'kniehebel', hart: 'ellbogensturz' } },
+  trash: { wurf: { n: 'ueberwurf', v: 'takedown', z: 'opferwurf' }, hebel: { n: 'guillotine', v: 'abfuehren', z: 'guillotine' }, hinten: { wurf: 'rueckwurf', hebel: 'wuerger' }, boden: { kopf: 'schulterhebel', beine: 'fusshebel', hart: 'ellbogensturz' } },
+  // Uschi greift aus dem Sitzen. Wer vor ihr liegt, bekommt den Müllsack
+  uschi: { wurf: { n: 'schulterwurf', v: 'wurf', z: 'ueberwurf' }, hebel: { n: 'abfuehren', v: 'guillotine', z: 'abfuehren' }, hinten: { wurf: 'wurf', hebel: 'wuerger' }, boden: { kopf: 'muellab', beine: 'muellab', hart: 'muellab' } },
+  kaan: { wurf: { n: 'einbeiner', v: 'ueberwurf', z: 'schulterwurf' }, hebel: { n: 'abfuehren', v: 'flughebel', z: 'dreieck' }, hinten: { wurf: 'rueckwurf', hebel: 'wuerger' }, boden: { kopf: 'armhebel', beine: 'kniehebel', hart: 'reiten' } },
   boyz: { wurf: { n: 'takedown', v: 'sichel', z: 'wurf' }, hebel: { n: 'guillotine', v: 'flughebel', z: 'abfuehren' }, hinten: { wurf: 'rueckwurf', hebel: 'wuerger' }, boden: { kopf: 'armhebel', beine: 'kniehebel', hart: 'reiten' } },
 };

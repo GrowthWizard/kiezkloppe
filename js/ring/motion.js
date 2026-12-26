@@ -11,6 +11,9 @@ export function mix(out, a, b, t) { for (let i = 0; i < NP; i++) out[i] = a[i] +
 const eul = new THREE.Euler(), tv = () => new V(), m4 = new THREE.Matrix4(), X = new V(1, 0, 0);
 const qe = (q, p, o) => q.setFromEuler(eul.set(p[o + 1] * D, p[o] * D, p[o + 2] * D, 'YXZ'));
 function basis(u, n) { const a = u.clone().normalize(), b = n.clone().addScaledVector(a, -n.dot(a)).normalize(), c = tv().crossVectors(a, b); return new Q().setFromRotationMatrix(m4.makeBasis(a, b, c)); }
+// Sitzhöhe des Beckens und die Punkte, die beim Umkippen den Boden berühren können: [x, y, z, Radius] im Stuhl
+const SITZH = -.35, STUHLMASS = [[.30, .30, -.06, .29], [-.30, .30, -.06, .29], [0, .10, .52, .06], [0, .88, -.27, .03], [0, 1.24, .02, .14], [.19, .07, .34, .06], [-.19, .07, .34, .06]];
+export const sitzplatz = (g, raeder) => ({ g, raeder, k: 0, hoch: 0, p: new Float32Array(NP), beine: [.085, .13, .43, 3, 0, -.085, .13, .43, -3, 0], q: new Q(), iq: new Q(), v: new V(), hs: new V(), hf: new V() });
 export class Solver {
   constructor({ bones, J, root }, sole = 0) {
     Object.assign(this, { b: bones, J, root, sole }); this.S = J.hips.y / .95; const s = this.sh = J.armL.clone().add(J.armR).multiplyScalar(.5);
@@ -24,6 +27,13 @@ export class Solver {
     this.par = { spine: 'hips', chest: 'spine', neck: 'chest', head: 'neck', clavL: 'chest', armL: 'clavL', foreL: 'armL', handL: 'foreL', clavR: 'chest', armR: 'clavR', foreR: 'armR', handR: 'foreR', thighL: 'hips', shinL: 'thighL', footL: 'shinL', toeL: 'footL', thighR: 'hips', shinR: 'thighR', footR: 'shinR', toeR: 'footR', dangle: 'head' };
     this.off = {}; for (const k in this.par) this.off[k] = J[k].clone().sub(J[this.par[k]]); this.aim = { L: null, R: null }; this.bend = { L: 0, R: 0 }; this.hax = {}; for (const d of 'LR') this.hax[d] = J['kI' + d] ? J['kI' + d].clone().sub(J['kP' + d]).normalize() : X.clone(); this.dang = new V(); this.dv = new V(); this.lastHead = null;
   }
+  // Rollstuhl: aus jeder Pose wird eine sitzende. Beim Stürzen und Geworfenwerden kippen Figur und Stuhl gemeinsam um das Becken
+  sitzen(p) {
+    const R = this.rolli, q = R.p, wi = (a) => Math.abs(Math.atan2(Math.sin(a * D), Math.cos(a * D)) / D), g = (x) => { x = kl(x); return x * x * (3 - 2 * x); }, k = R.k * g((Math.max(wi(p[4]), wi(p[5])) - 26) / 32), S = this.S, auf = Math.max(0, p[1] - .06) * R.k; q.set(p);
+    R.q.setFromEuler(eul.set(p[4] * D * k, p[3] * D * k, p[5] * D * k, 'YXZ')); R.iq.copy(R.q).invert(); q[0] = q[2] = 0; q[1] = SITZH; q[3] = p[3] * .2 * (1 - k); q[4] = q[5] = 0; q[6] = (p[6] - p[3] * k) * (1 - k * .5); q[7] = kl(p[7], -14, 58) * (1 - k) + kl(p[7] - p[4], -8, 34) * k; q[8] = kl(p[8] - p[5] * k, -24, 24); q[9] = p[9] - p[3] * k; q[10] = kl(p[10] - p[4] * k, -45, 45); q[11] = p[11] - p[5] * k;
+    if (k > .01) for (const i of [12, 15, 18, 21]) { const v = R.v.set(p[i], p[i + 1], p[i + 2]).applyQuaternion(R.iq); q[i] = v.x; q[i + 1] = v.y; q[i + 2] = v.z; } q.set(R.beine, 24); q[34] = .16; q[35] = 1; q[36] = .5; q[37] = -.16; q[38] = 1; q[39] = .5;
+    const J = this.J, hs = R.hs.set(J.hips.x, J.hips.y + SITZH * S, J.hips.z), hf = R.hf.set(p[0] * R.k * S, (SITZH + auf) * (1 - k) * S + p[1] * k * S + J.hips.y, p[2] * (.2 + .8 * R.k) * S + J.hips.z); let tief = 0; if (k > .01) for (const [x, y, z, r] of STUHLMASS) { const v = R.v.set(x, y - this.sole, z).sub(hs).applyQuaternion(R.q), h = hf.y + v.y - r + this.sole + (R.hoch || 0); if (h < tief) tief = h; } hf.y -= tief; return q;
+  }
   fk(k) { const p = this.par[k]; return this.Pp[k].copy(this.off[k]).applyQuaternion(this.W[p]).add(this.Pp[p]); }
   limb(s, o, tgt, pole, k1, k2) {
     const d = tgt.clone().sub(o), L = s.a + s.b; let r = d.length(); const rr = Math.min(Math.max(r, Math.abs(s.a - s.b) + .02), L * .997); d.normalize(); const p = pole.clone().addScaledVector(d, -pole.dot(d)); if (p.lengthSq() < 1e-6) p.set(0, 0, 1).addScaledVector(d, -d.z); p.normalize();
@@ -32,11 +42,11 @@ export class Solver {
   }
   solve(p) {
     if (this.back) { const l = Math.min(1, Math.max(0, (-p[7] - 50) / 35)); if (l > 0 && l <= 1) { p = Float32Array.from(p); p[1] += .07 * l; p[7] += 22 * l; p[10] += 14 * l; } }
-    const { W, Pp, J, S, La } = this; Pp.hips.set(p[0] * S, p[1] * S, p[2] * S).add(J.hips); qe(W.hips, p, 3); qe(W.chest, p, 6); qe(W.head, p, 9); W.spine.copy(W.hips).slerp(W.chest, .5); W.neck.copy(W.chest).slerp(W.head, .5);
+    if (this.rolli) p = this.sitzen(p); const { W, Pp, J, S, La } = this; Pp.hips.set(p[0] * S, p[1] * S, p[2] * S).add(J.hips); qe(W.hips, p, 3); qe(W.chest, p, 6); qe(W.head, p, 9); W.spine.copy(W.hips).slerp(W.chest, .5); W.neck.copy(W.chest).slerp(W.head, .5);
     for (const k of ['spine', 'chest', 'neck', 'head']) this.fk(k);
     const sh = this.shO.clone().applyQuaternion(W.chest).add(Pp.chest);
     for (const d of 'LR') {
-      const L = d === 'L', o = L ? 12 : 15, e = L ? 18 : 21, tgt = new V(p[o], p[o + 1], p[o + 2]).multiplyScalar(La).add(sh), side = L ? 1 : -1; if (this.aim[d]) tgt.lerp(this.aim[d].p, this.aim[d].w); this.fk('clav' + d);
+      const L = d === 'L', o = L ? 12 : 15, e = L ? 18 : 21, tgt = new V(p[o], p[o + 1], p[o + 2]).multiplyScalar(La).add(sh), side = L ? 1 : -1; if (this.aim[d]) tgt.lerp(this.rolli ? this.aim[d].p.clone().sub(this.rolli.hf).applyQuaternion(this.rolli.iq).add(this.rolli.hs) : this.aim[d].p, this.aim[d].w); this.fk('clav' + d);
       const loc = tgt.clone().sub(sh).applyQuaternion(W.chest.clone().invert()), up = Math.min(.55, Math.max(-.1, loc.y / La * .5)), fw = Math.min(.45, Math.max(-.3, (loc.z / La - .5) * .5));
       W['clav' + d].copy(W.chest).multiply(new Q().setFromEuler(eul.set(0, -fw * side, up * side, 'YXZ'))); this.fk('arm' + d);
       const pole = new V(p[e], p[e + 1], p[e + 2]).applyAxisAngle(new V(0, 1, 0), p[6] * D * .7); const r = this.limb(this.seg['a' + d], Pp['arm' + d], tgt, pole, 'arm' + d, 'fore' + d);
@@ -48,6 +58,7 @@ export class Solver {
     }
     this.fk('dangle'); W.dangle.copy(W.head);
     this.b.hips.position.copy(Pp.hips); this.b.hips.quaternion.copy(W.hips); for (const k in this.par) if (k !== 'dangle') this.b[k].quaternion.copy(W[this.par[k]]).invert().multiply(W[k]);
+    if (this.rolli) { const R = this.rolli; this.b.hips.position.copy(R.hf); this.b.hips.quaternion.premultiply(R.q); R.g.quaternion.copy(R.q); R.g.position.set(0, -this.sole, 0).sub(R.hs).applyQuaternion(R.q).add(R.hf); }
   }
   // Zopf & Co.: einfaches Pendel im Weltraum
   swing(dt) {
@@ -65,7 +76,11 @@ export const STANCE = {
   strasse: pose({ hip: [0, -.05, 0], hr: [-26, 2, 0], ch: [-22, 2, 3], hd: [0, 3, -4], hL: [.42, .0, .55], hR: [-.38, .04, .42], eL: [.8, -.8, -.2], eR: [-.8, -.8, -.2], fL: [.13, 0, .17, 8, 0], fR: [-.15, 0, -.16, -38, 6], roll: [15, 15] }),
   // Nico: linke Hand hält den Kasten fest
   traeger: pose({ hip: [0, -.05, 0], hr: [-20, 2, 0], ch: [-14, 2, -3], hd: [0, 3, 0], hL: [.50, .52, .30], hR: [-.34, .06, .50], eL: [1, -.6, -.2], eR: [-.8, -.8, -.2], fL: [.13, 0, .17, 8, 0], fR: [-.15, 0, -.16, -38, 6], roll: [10, 15] }),
-  // Yellow-Train: steht wie im Fahrerstand, beide Hände hoch
+  // Uschi sitzt. Beine und Becken setzt der Löser, hier zählen Arme und Oberkörper
+  rolli: pose({ hip: [0, -.05, 0], ch: [-14, 4, 0], hd: [0, 2, 0], hL: [.28, .0, .62], hR: [-.28, -.04, .54], eL: [.8, -1, -.1], eR: [-.8, -1, -.1], roll: [10, 10] }),
+  // Kaan: Brust raus, Kinn hoch, Hände locker auf halber Höhe
+  stolz: pose({ hip: [0, -.045, .01], hr: [-24, -4, 0], ch: [-20, -4, 0], hd: [0, 3, 0], hL: [.30, .04, .60], hR: [-.28, .02, .46], eL: [.7, -1, -.1], eR: [-.7, -1, -.1], fL: [.12, 0, .18, 6, 0], fR: [-.15, 0, -.17, -40, 8], roll: [15, 15] }),
+  // T-Tram: steht wie im Fahrerstand, beide Hände hoch
   fahrer: pose({ hip: [0, -.10, -.02], hr: [-16, 6, 0], ch: [-12, 10, 0], hd: [0, 2, 0], hL: [.26, .10, .74], hR: [-.28, .06, .66], eL: [.8, -1, 0], eR: [-.8, -1, 0], fL: [.17, 0, .15, 10, 0], fR: [-.18, 0, -.16, -28, 6], roll: [10, 10] }),
 };
 // Scooter-Boyz auf dem Trittbrett
@@ -118,6 +133,20 @@ Object.assign(MOVES, {
   gehalten: K([[.14, { ...FEST, ch: [0, -16, 0], hd: [0, -14, 0] }, 'out'], [.34, FEST], ...Array.from({ length: 6 }, (_, i) => [.34 + (i + 1) * .25, { ...FEST, ch: [i % 2 ? 26 : -26, 18 - (i % 3) * 7, i % 2 ? 9 : -9], hr: [i % 2 ? 12 : -12, 6, 0], hd: [i % 2 ? -20 : 20, 4, 0], hip: [i % 2 ? .05 : -.05, -.13 - (i % 2) * .03, .08], ...(i === 2 ? { fR: [-.10, .30, .34, 0, 20], kR: [-.1, .5, 1] } : {}) }]), [2.1, FEST]]),
   tanzen: K([...Array.from({ length: 10 }, (_, i) => { const u = i % 2, a = i % 4 < 2; return [(i + 1) * .2308, { hip: [u ? .08 : -.08, u ? -.13 : -.03, 0], hr: [u ? 16 : -16, 0, u ? -7 : 7], ch: [u ? -18 : 18, 4, u ? 8 : -8], hd: [0, u ? 12 : -10, 0], hL: a ? [.34, u ? 1.0 : .72, .22] : [.72, u ? .1 : -.25, .35], hR: a ? [-.72, u ? -.25 : .1, .35] : [-.34, u ? .72 : 1.0, .22], fL: [.16, u ? 0 : .12, .05, 14, u ? 0 : 24], fR: [-.16, u ? .12 : 0, .05, -14, u ? 24 : 0] }]; }), [2.55, {}]]),
   tauben: K([...Array.from({ length: 9 }, (_, i) => { const u = i % 2; return [(i + 1) * .21, { hip: [u ? .05 : -.05, -.18, -.02], ch: [u ? 24 : -24, 26, u ? 10 : -10], hd: [u ? -18 : 18, 22, 0], hL: [.30, u ? .85 : .34, .46], hR: [-.30, u ? .34 : .85, .46], eL: [1, -.2, .2], eR: [-1, -.2, .2], fL: [.15, u ? .10 : 0, .10, 10, 0], fR: [-.15, u ? 0 : .10, -.10, -14, 0] }]; }), [2.15, {}]]),
+  // ---- Pfandgräfin Uschi: wirft statt zu boxen. wirf = Sekunde, in der das Ding die Hand verlässt ----
+  muenze: K([[.09, { hR: [-.40, .34, .16], eR: [-1, -.2, -.3], ch: [-36, 0, 0] }, 'io'], [.17, { hR: [.02, .16, 1.35], eR: [-.8, -.5, 0], ch: [16, 14, 0], roll: [15, -60] }, 'hit'], [.24, { hR: [.04, .06, 1.2], ch: [18, 14, 0], roll: [15, -60] }], [.40, {}]], { wirf: .15, next: 'muenze2' }),
+  muenze2: K([[.09, { hL: [.40, .34, .16], eL: [1, -.2, -.3], ch: [30, 0, 0] }, 'io'], [.17, { hL: [-.02, .16, 1.35], eL: [.8, -.5, 0], ch: [-28, 14, 0], roll: [-60, 15] }, 'hit'], [.24, { hL: [-.04, .06, 1.2], ch: [-30, 14, 0], roll: [-60, 15] }], [.40, {}]], { wirf: .15, next: 'muenze3', links: 1 }),
+  muenze3: K([[.16, { hR: [-.60, .46, -.10], eR: [-1, 0, -.4], ch: [-54, -8, 0], hL: [.3, .2, .7] }, 'io'], [.27, { hR: [.14, .20, 1.40], eR: [-.8, -.3, .1], ch: [34, 24, 0], hL: [.6, -.2, .1] }, 'hit'], [.38, { hR: [.26, -.1, 1.1], ch: [38, 26, 0], hL: [.6, -.2, .1] }], [.62, {}]], { wirf: .24 }),
+  kaffee: K([[.22, { hR: [-.50, .62, -.30], eR: [-1, .1, -.4], ch: [-50, -12, 0], hd: [0, 4, 0], hL: [.34, .22, .85] }, 'io'], [.34, { hR: [.08, .30, 1.42], eR: [-.8, -.3, .1], ch: [30, 26, 0], hL: [.56, -.2, .1] }, 'hit'], [.46, { hR: [.24, -.2, 1.05], ch: [36, 28, 0], hL: [.56, -.2, .1] }], [.74, {}]], { wirf: .32 }),
+  muell: K([[.30, { hL: [-.10, -.30, .60], hR: [-.72, -.36, .10], eL: [1, -.3, .2], ch: [-62, 26, 0], hd: [0, 6, 0] }, 'io'], [.40, { hL: [-.12, -.34, .55], hR: [-.76, -.36, .04], eL: [1, -.3, .2], ch: [-68, 28, 0] }], [.54, { hL: [.26, .52, 1.05], hR: [.0, .56, 1.15], ch: [22, 4, 0] }, 'hit'], [.68, { hL: [.36, .40, .95], hR: [-.1, .40, 1.05], ch: [28, 8, 0] }], [1.0, {}]], { wirf: .49 }),
+  ramme: K([[.10, { hL: [.40, -.52, -.12], hR: [-.40, -.52, -.12], ch: [0, 12, 0], hd: [0, -4, 0] }, 'io'], [.22, { hL: [.36, -.44, .40], hR: [-.36, -.44, .40], ch: [0, 34, 0], hd: [0, -10, 0] }, 'hit'], [.52, { hL: [.34, -.42, .42], hR: [-.34, -.42, .42], ch: [0, 32, 0], hd: [0, -10, 0] }], [.76, {}]], { hit: { t: .16, until: .52, r: .92, pow: 4.3, body: 1, down: 1 }, step: [.08, .52, 5.0] }),
+  kleingeld: K([[.26, { hL: [.12, -.24, .42], hR: [-.12, -.24, .42], ch: [0, 24, 0], hd: [0, -4, 0] }, 'io'], [.40, { hL: [.62, .46, 1.0], hR: [-.62, .46, 1.0], ch: [0, -12, 0], hd: [0, -6, 0] }, 'hit'], [.62, { hL: [.74, .42, .85], hR: [-.74, .42, .85], ch: [0, -10, 0] }], [.90, {}]], { super: 1 }),
+  pfand: K([[.24, { hL: [.24, .10, .40], hR: [-.24, .10, .40], ch: [0, -8, 0] }, 'io'], [.42, { hL: [.26, -.62, .95], hR: [-.26, -.62, .95], ch: [0, 46, 0], hd: [0, -14, 0] }, 'hit'], [.95, { hL: [.26, -.60, .95], hR: [-.26, -.60, .95], ch: [0, 44, 0], hd: [0, -14, 0] }], [1.30, {}]], { super: 2 }),
+  inventur: K([[.26, { hR: [-.06, .40, .36], eR: [-1, -.1, .1], hL: [.52, -.5, .1], ch: [0, -6, 0], hd: [0, -8, 0] }, 'io'], [.52, { hR: [-.06, .40, .36], eR: [-1, -.1, .1], hL: [.52, -.5, .1], ch: [0, -8, 0], hd: [0, -10, 0] }], [.70, { hL: [.40, 1.02, .16], hR: [-.40, 1.02, .16], ch: [0, -14, 0], hd: [0, -26, 0] }, 'hit'], [1.50, { hL: [.52, .98, .2], hR: [-.52, .98, .2], ch: [0, -14, 0], hd: [0, -26, 0] }], [1.80, {}]], { super: 3 }),
+  // ---- Trash Ta(l)ker ----
+  verschenken: K([[.24, { hip: [0, -.34, -.04], hr: [0, 26, 0], ch: [0, 48, 0], hd: [0, -6, 0], hL: [.24, -.80, .55], hR: [-.24, -.80, .55] }, 'io'], [.40, { hip: [0, -.30, .16], hr: [0, 34, 0], ch: [0, 56, 0], hd: [0, -16, 0], hL: [.22, -.62, 1.05], hR: [-.22, -.62, 1.05], fR: [-.14, 0, -.34, -14, 34] }, 'hit'], [.58, { hip: [0, -.28, .14], hr: [0, 30, 0], ch: [0, 50, 0], hd: [0, -16, 0], hL: [.24, -.56, 1.0], hR: [-.24, -.56, 1.0], fR: [-.14, 0, -.34, -14, 34] }], [.90, {}]], { super: 1 }),
+  sperrmuell: K([[.22, { hip: [0, -.36, -.06], hr: [0, 22, 0], ch: [0, 40, 0], hL: [.44, -.7, .5], hR: [-.44, -.7, .5] }, 'io'], [.54, { hip: [0, -.06, -.04], ch: [0, -14, 0], hr: [0, -6, 0], hd: [0, -8, 0], hL: [.44, .98, .06], hR: [-.44, .98, .06], fL: [.20, 0, .12, 12, 0], fR: [-.20, 0, -.12, -14, 0] }, 'out'], [.72, { hip: [0, -.10, -.08], ch: [0, -20, 0], hr: [0, -8, 0], hd: [0, -4, 0], hL: [.44, .92, -.08], hR: [-.44, .92, -.08], fL: [.20, 0, .12, 12, 0], fR: [-.20, 0, -.12, -14, 0] }], [.86, { hip: [0, -.14, .16], ch: [0, 32, 0], hr: [0, 16, 0], hL: [.40, .40, 1.15], hR: [-.40, .40, 1.15], fR: [-.18, 0, -.26, -14, 34] }, 'hit'], [1.05, { hip: [0, -.14, .14], ch: [0, 34, 0], hr: [0, 16, 0], hL: [.40, .0, 1.0], hR: [-.40, .0, 1.0], fR: [-.18, 0, -.26, -14, 34] }], [1.40, {}]], { super: 2 }),
+  nacht: K([[.18, { hR: [-.02, .40, .34], eR: [-1, -.2, .1], hL: [.5, -.4, .2], ch: [10, 10, 4], hd: [-10, 4, 6], hip: [0, -.10, 0] }, 'io'], [1.08, { hR: [-.02, .40, .34], eR: [-1, -.2, .1], hL: [.5, -.4, .2], ch: [10, 12, 4], hd: [-10, 4, 6], hip: [0, -.12, 0] }], [1.14, { hL: [.36, .48, .62], hR: [-.36, .48, .62], ch: [0, -6, 0], hip: [0, -.04, -.04] }], [1.52, { hL: [.36, .52, .58], hR: [-.36, .52, .58], ch: [0, -12, 0], hip: [0, -.02, -.06] }], [1.74, { hL: [.34, -.55, .95], hR: [-.34, -.55, .95], ch: [0, 54, 0], hr: [0, 26, 0], hd: [0, -10, 0], hip: [0, -.26, .10], fR: [-.16, 0, -.28, -14, 34] }, 'in'], [2.10, { hL: [.34, -.55, .95], hR: [-.34, -.55, .95], ch: [0, 50, 0], hr: [0, 24, 0], hd: [0, -14, 0], hip: [0, -.24, .08], fR: [-.16, 0, -.28, -14, 34] }], [2.45, {}]], { super: 3 }),
   // ---- neue Besetzung ----
   gasgeben: K([[.14, { hL: [.26, -.05, .72], hR: [-.26, -.05, .72], hip: [0, -.22, -.08], ch: [0, 36, 0], hr: [0, 16, 0], hd: [0, -16, 0] }, 'io'], [.24, { hL: [.26, -.02, .72], hR: [-.26, .06, .72], hip: [0, -.18, -.05], ch: [0, 30, 0], hr: [0, 14, 0], hd: [0, -16, 0], roll: [15, 40] }], [.34, { hL: [.26, -.05, .72], hR: [-.26, -.08, .72], hip: [0, -.20, .04], ch: [0, 38, 0], hr: [0, 18, 0], hd: [0, -18, 0] }], [.52, {}]], { super: 1 }),
   trinken: K([[.28, { hR: [-.04, .30, .46], eR: [-1, .1, .1], ch: [6, -10, 0], hd: [0, -14, 0], hip: [0, 0, 0] }, 'io'], [.60, { hR: [-.02, .46, .40], eR: [-1, .4, .1], ch: [6, -24, 0], hr: [0, -6, 0], hd: [0, -34, 0], hip: [0, .01, .03] }], [1.05, { hR: [-.02, .50, .38], eR: [-1, .5, .1], ch: [6, -28, 0], hr: [0, -8, 0], hd: [0, -38, 0], hip: [0, .01, .04] }], [1.22, { hR: [-.70, .15, .55], eR: [-1, -.2, -.2], ch: [-14, 6, 0], hd: [0, 4, 8], hip: [0, -.06, 0] }, 'out'], [1.55, {}]], { super: 2 }),
@@ -148,26 +177,81 @@ Object.assign(MOVES, {
   korken: K([...[.18, .36, .56].flatMap((t, i) => [[t - .08, { hR: [-.30, -.34, .40], hL: [.40, -.5, .3], ch: [-16, 4, 0], hip: [0, -.06, -.02] }], [t, { hR: [-.16, -.16, .95], hL: [.40, -.5, .3], ch: [-2, 6, 0], hip: [0, -.07, .04], roll: [15, -80] }, 'hit']]), [.70, { hR: [-.16, -.16, .95], hL: [.40, -.5, .3], ch: [-2, 6, 0], roll: [15, -80] }], [.95, {}]], { super: 1 }),
   kasten: K([[.22, { hL: [.24, -.20, .56], hR: [-.24, -.20, .56], hip: [0, -.12, 0], ch: [0, 12, 0] }, 'io'], ...Array.from({ length: 6 }, (_, i) => [.22 + (i + 1) * .11, { hL: [.24, i % 2 ? -.18 : .42, .56], hR: [-.24, i % 2 ? -.18 : .42, .56], hip: [0, i % 2 ? -.12 : -.02, 0], ch: [i % 2 ? 5 : -5, i % 2 ? 12 : -6, 0] }]), [1.02, { hL: [.24, .10, .34], hR: [-.24, .10, .34], hip: [0, -.18, -.08], ch: [0, -10, 0] }], [1.16, { hL: [.24, .02, 1.0], hR: [-.24, .02, 1.0], hip: [0, -.12, .16], ch: [0, 26, 0], fR: [-.14, 0, -.2, -14, 34] }, 'hit'], [1.40, { hL: [.24, -.2, .8], hR: [-.24, -.2, .8], hip: [0, -.12, .10], ch: [0, 24, 0] }], [1.70, { hL: [.30, .30, .20], hR: [-.30, .30, .20], eL: [1, .1, 0], eR: [-1, .1, 0], hip: [0, -.24, -.10], ch: [0, 22, 0], hd: [0, 20, 0] }, 'io'], [2.5, { hL: [.30, .30, .20], hR: [-.30, .30, .20], eL: [1, .1, 0], eR: [-1, .1, 0], hip: [0, -.24, -.10], ch: [0, 22, 0], hd: [0, 20, 0] }], [2.8, {}]], { super: 3 }),
 });
+MOVES.cay = { ...MOVES.werfen, super: 1 }; MOVES.trennen = { ...MOVES.rufen, super: 2 };
+MOVES.kombi = K([...MOVES.rufen.keys.slice(0, -1).map(([t, p, e]) => [t, p, e]), [4.6, MOVES.rufen.keys.at(-2)[1]], [4.9, {}]], { super: 3 });
 MOVES.platt = K([[.05, LIE, 'in'], [2.0, LIE], ...MOVES.umfallen.keys.slice(4).map(([t, p, e]) => [t + .95, p, e])], { floor: [0, 2.5] });
 MOVES.aufstehen = K([[.001, LIE], ...MOVES.umfallen.keys.slice(3).map(([t, p, e]) => [t - .75, p, e])]);
 MOVES.fliegen = K([[.001, { ...LIE, hip: [0, -.76, 0] }], [.10, LIE], ...MOVES.umfallen.keys.slice(3).map(([t, p, e]) => [t - .45, p, e])], { slide: 3.4 });
+// Fertige Schlüsselposen merken, sie ändern sich nie
+const FERTIG = new WeakMap(), voll = (p, st) => { let m = FERTIG.get(p); if (!m) FERTIG.set(p, m = new Map()); let q = m.get(st); if (!q) m.set(st, q = pose(p, st)); return q; };
 export function sample(keys, stance, t, out, from) {
-  let a = from || stance, ta = 0; for (const [tk, p, e] of keys) { const b = pose(p, stance); if (t <= tk) return mix(out, a, b, E[e || 'io'](Math.max(0, (t - ta) / Math.max(1e-4, tk - ta)))); a = b; ta = tk; } out.set(a); return out;
+  let a = from || stance, ta = 0; for (const [tk, p, e] of keys) { const b = voll(p, stance); if (t <= tk) return mix(out, a, b, E[e || 'io'](Math.max(0, (t - ta) / Math.max(1e-4, tk - ta)))); a = b; ta = tk; } out.set(a); return out;
 }
 export function samplePair(P, stance, t, out, xf) {
   const k = P.keys; let i = 0; while (i < k.length - 2 && t > k[i + 1][0]) i++; const a = k[i], b = k[i + 1], u = E.io(Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0])))); for (let j = 0; j < 4; j++) xf[j] = a[j + 1] + (b[j + 1] - a[j + 1]) * u; return mix(out, pose(a[5], stance), pose(b[5], stance), u);
 }
 
+// ---------- Schläge und Tritte: Hüfte zuerst, dann Brust, zuletzt Faust oder Fuß ----------
+// Die Schlüssel in MOVES sagen, wo alles landet. Diese Schicht macht Kraft daraus: ausholen, Kette, Bogen, Nachschwingen. Trefferzeit und Dauer bleiben gleich
+const SCHLAG = { // Glied, das trifft, und wie weit seine Bahn ausschwingt (+x links, +y hoch, +z vorn)
+  jab: ['L', 0, .03, 0], cross: ['R', -.07, -.02, 0], hook: ['L', .26, .02, .10], upper: ['R', -.05, -.06, .30], elbow: ['R', -.16, .06, .10], schelle: ['R', -.30, .10, .12], rueckhand: ['R', -.10, .10, .26], flasche: ['R', -.10, .30, .06], schulter: ['', 0, 0, 0],
+  frontkick: ['F', 0, .10, 0], round: ['F', -.30, .02, .12], tieftritt: ['F', -.06, .06, 0], spinkick: ['F', 0, .06, 0], knie: ['F', 0, .05, .04], flykick: ['F', 0, .05, 0] };
+// hol: ausholen, nach: nachschwingen, tief: in die Knie, steif: Rumpf als Block, kipp: seitlich fallen lassen, deck: freie Hand am Kinn, streu: jedes Mal etwas anders
+export const HIEB = {
+  kaan: { hol: 1.1, nach: 1.1, tief: .7, steif: 0, kipp: 2, deck: .7, streu: .5 },
+  hotte: { hol: 1.7, nach: 1.5, tief: 1.6, steif: .15, kipp: 0, deck: .5, streu: .7 }, kalle: { hol: .7, nach: .7, tief: .8, steif: 0, kipp: 2, deck: 1, streu: .6 }, nico: { hol: 1.4, nach: 1.9, tief: .7, steif: 0, kipp: 8, deck: .3, streu: 1.6, fest: 'L' }, jule: { hol: 1.1, nach: 1.0, tief: 1, steif: 0, kipp: 0, deck: .8, streu: .7 },
+  generic: { hol: .9, nach: 1.2, tief: .3, steif: 0, kipp: -4, deck: .6, streu: .5 }, tram: { hol: 1.2, nach: .5, tief: .6, steif: .5, kipp: 0, deck: .9, streu: .3 }, boyz: { hol: 1.4, nach: 1.6, tief: 1.1, steif: 0, kipp: 5, deck: .5, streu: 1.3 }, trash: { hol: 1.6, nach: 1.7, tief: 1.2, steif: 0, kipp: 6, deck: .3, streu: 1.5 }, uschi: { hol: 1, nach: 1, tief: 0, steif: 0, kipp: 0, deck: .6, streu: .8 }, norm: { hol: 1, nach: 1, tief: 1, steif: 0, kipp: 0, deck: .7, streu: .8 } };
+const kl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), berg = (x) => (x <= 0 || x >= 1 ? 0 : Math.sin(Math.PI * x)), t1_ = new Float32Array(NP), t2_ = new Float32Array(NP);
+export function schlag(n, stance, t, out, H = HIEB.norm, z = 0) {
+  const M = MOVES[n], Z = SCHLAG[n], k = M.keys; sample(k, stance, t, out); if (!Z) return out;
+  // Kette: das Becken ist der Faust eine Handbreit Zeit voraus, der Kopf bleibt am längsten ruhig
+  const lang = Math.min(.034, M.hit.t * .2); sample(k, stance, t + lang, t1_); sample(k, stance, t + lang * .45, t2_); for (let i = 0; i < 6; i++) out[i] = t1_[i]; for (let i = 6; i < 9; i++) out[i] = t2_[i]; if (Z[0] !== 'F') for (let i = 24; i < 34; i++) out[i] = t1_[i];
+  let j = 0; while (k[j][0] < M.hit.t) j++; const ta = j ? k[j - 1][0] : 0, tb = k[j][0], bei = voll(k[j][1], stance), vor = j ? voll(k[j - 1][1], stance) : stance, sg = Math.sign(bei[6] - vor[6]) || 1, wucht = Math.min(1.25, .5 + M.hit.pow * .17);
+  const hol = berg(t / Math.max(.06, ta + .02)) * H.hol * wucht, nach = berg((t - tb + .015) / .19) * H.nach * wucht, da = kl((t - ta) / (tb - ta)) * kl((M.dur - t) / Math.max(.08, M.dur - tb - .06)), bo = berg(E.hit(kl((t - ta) / (tb - ta)))), fuss = Z[0] === 'F';
+  // Ausholen: Gewicht nach hinten, Brust dreht weg, danach fällt alles in den Schlag hinein
+  out[6] -= sg * 9 * hol; out[3] -= sg * 4 * hol; out[2] += -.035 * hol + .03 * nach; out[1] -= (.022 * hol + .02 * nach) * H.tief; out[6] += sg * 10 * nach; out[3] += sg * 4 * nach; out[7] += fuss ? -3 * nach : 4 * nach; out[8] += H.kipp * (da * .6 + nach * .6) * sg; out[5] += H.kipp * .3 * da * sg;
+  // Kopf bleibt beim Gegner: Kinn runter, Blick dreht nicht mit der Brust weg
+  if (!M.jump && n !== 'spinkick') { out[10] += (fuss ? 4 : 9) * da; out[9] -= out[9] * .3 * da; out[11] -= out[8] * .35 * da; }
+  if (H.steif) for (const [a, b] of [[6, 3], [7, 4], [8, 5]]) out[a] += (out[b] + (stance[a] - stance[b]) - out[a]) * H.steif * da;
+  if (fuss) { for (let i = 0; i < 3; i++) out[29 + i] += Z[1 + i] * bo; if (!M.jump) { const w = .55 * da; out[15] += (-.62 - out[15]) * w; out[16] += (-.30 - out[16]) * w; out[17] += (-.22 - out[17]) * w; if (H.fest !== 'L') { out[12] += (.24 - out[12]) * w * H.deck; out[13] += (.20 - out[13]) * w * H.deck; out[14] += (.44 - out[14]) * w * H.deck; } } }
+  else if (Z[0]) { const L = Z[0] === 'L', o = L ? 12 : 15, g = L ? 15 : 12, sx = L ? -1 : 1; for (let i = 0; i < 3; i++) out[o + i] += Z[1 + i] * bo; out[o + 2] -= .09 * hol; out[o + 1] += z * .05 * H.streu * da; out[6] += z * 4 * H.streu * da; out[8] += z * 2.5 * H.streu * da; if (H.fest !== (L ? 'R' : 'L')) { const w = .75 * da * H.deck; out[g] += (.15 * sx - out[g]) * w; out[g + 1] += (.21 - out[g + 1]) * w; out[g + 2] += (.36 - out[g + 2]) * w; } }
+  // Der Ausfallschritt ist ein echter Schritt: der vordere Fuß hebt ab und setzt auf
+  if (!fuss && M.step) { const u = berg((t - M.step[0] + .03) / (M.step[1] - M.step[0] + .05)); out[25] += .055 * u * Math.min(1, M.step[2] / 1.6); out[28] -= 10 * u; out[33] += 14 * da; }
+  if (H.fest === 'L') for (let i = 12; i < 15; i++) out[i] = stance[i];
+  return out;
+}
 // ---------- Schritte: der Standfuß bleibt am Boden liegen, während der Körper weiterzieht ----------
-const lift = (s) => Math.sin(Math.PI * s);
+// Jede Figur geht anders. weit: Schrittlänge, breit: Spur, wipp: Federn, hueft: Beckenschwung, wank: Schultern rollen, arm: Armschwung, vor: Neigung in Grad, knie: wie hoch der Fuß kommt
+const NORM = { weit: 1, breit: 1, wipp: 1, hueft: 1, wank: 0, arm: 1, vor: 0, knie: 1 };
+export const GANG = {
+  kaan: { weit: 1.02, breit: 1.15, wipp: 1.3, hueft: .8, wank: 6, arm: 1.2, vor: -4, knie: .8 },
+  hotte: { weit: .90, breit: 1.25, wipp: 1.2, hueft: .8, wank: 5, arm: .9, vor: 3, knie: .8 }, kalle: { weit: .95, breit: .85, wipp: 1.8, hueft: .8, wank: 0, arm: 1.1, vor: 2, knie: 1.4 }, nico: { weit: 1.08, breit: 1, wipp: 1.3, hueft: 1.1, wank: 4, arm: 1.1, vor: -3, knie: .6, fest: 'L' }, jule: { weit: 1.1, breit: .8, wipp: .9, hueft: 1, wank: 0, arm: 1.4, vor: 4, knie: 1 },
+  generic: { weit: 1.1, breit: .3, wipp: .8, hueft: 2.2, wank: -2, arm: .8, vor: -3, knie: 1.1 }, tram: { weit: .8, breit: 1, wipp: .5, hueft: .3, wank: 0, arm: .8, vor: -2, knie: .75 }, boyz: { weit: 1.05, breit: 1.2, wipp: 1.6, hueft: 1, wank: 7, arm: 1.3, vor: -2, knie: 1 },
+  trash: { weit: .72, breit: 1.1, wipp: 1.5, hueft: .7, wank: 3, arm: .7, vor: 9, knie: 1.7 }, uschi: { weit: 1, breit: 1, wipp: 0, hueft: 0, wank: 0, arm: 0, vor: 0, knie: 1 } };
+// Haltung abseits vom Getümmel: Hände unten, Füße fast nebeneinander
+const LOCK = (o = {}) => ({ hip: [0, .004, 0], hr: [-8, 0, 0], ch: [-6, 2, 0], hL: [.27, -.90, .16], hR: [-.27, -.90, .14], eL: [.6, -.5, -.8], eR: [-.6, -.5, -.8], fL: [.11, 0, .08, 9, 0], fR: [-.12, 0, -.08, -18, 0], roll: [0, 0], ...o });
+const LOCKER = { kaan: LOCK({ ch: [-4, -5, 0], hd: [0, 4, 0], hL: [.36, -.80, .14], hR: [-.36, -.80, .12], fL: [.14, 0, .08, 14, 0], fR: [-.15, 0, -.08, -20, 0] }), trash: LOCK({ ch: [-6, 14, 0], hd: [0, 2, 0], hip: [0, -.05, 0], hL: [.24, -.52, .42], hR: [-.24, -.50, .40] }), uschi: LOCK({ ch: [0, 4, 0], hL: [.20, -.16, .50], hR: [-.36, -.60, .16] }), hotte: LOCK({ hL: [.42, -.84, .20], hR: [-.42, -.84, .18], ch: [-4, 8, 0], hip: [0, -.02, 0], fL: [.16, 0, .08, 16, 0], fR: [-.17, 0, -.08, -22, 0] }), kalle: LOCK({ hL: [.30, -.42, .42], hR: [-.30, -.44, .38] }), nico: { ...LOCK(), hL: [.50, .52, .30], eL: [1, -.6, -.2], ch: [-6, 6, -4] }, jule: LOCK(), generic: LOCK({ ch: [-6, -3, 0], hL: [.28, -.93, .10], hR: [-.28, -.93, .08], fL: [.06, 0, .10, 4, 0], fR: [-.07, 0, -.08, -12, 0] }), tram: LOCK({ ch: [0, -2, 0], hr: [0, 0, 0] }), boyz: LOCK({ hL: [.38, -.84, .22], hR: [-.38, -.84, .20], ch: [-10, 2, 4] }) };
+export const locker = (id, st) => pose(LOCKER[id] || LOCK(), st);
 export function gait(p, st, vx, vz, dt, S) {
-  const v = Math.hypot(vx, vz); st.w = (st.w ?? 0) + ((v > .12 ? 1 : 0) - (st.w ?? 0)) * Math.min(1, dt * 11); if (v > .05) { st.dx = vx / v; st.dz = vz / v; } if (st.w < .01) { st.ph = 0; return p; }
-  const run = Math.min(1, Math.max(0, (v - 2.2) / 1.6)), stride = (.62 + v * .36) * S, duty = .62 - run * .2; st.ph = ((st.ph || 0) + dt * Math.max(v, .5) / stride) % 1; const w = st.w, dx = st.dx || 0, dz = st.dz || 0, amp = stride * duty / 2 / S;
+  const Z = st.stil || NORM, v = Math.hypot(vx, vz), frei = st.frei || 0, dreh = v < .12 ? Math.min(1, Math.max(0, Math.abs(st.dreh || 0) - .9) / 1.6) : 0, will = v > .12 ? 1 : dreh;
+  // Der Oberkörper reagiert auf Antritt und Bremsen: beim Loslaufen nach vorn, beim Stehenbleiben zurück
+  const m = 1 - Math.exp(-dt / .16); st.tx = (st.tx || 0) + (vx - (st.tx || 0)) * m; st.tz = (st.tz || 0) + (vz - (st.tz || 0)) * m; const az = kl((vz - st.tz) * 5.5, -11, 13), ax = kl((vx - st.tx) * 5, -10, 10); st.az = (st.az || 0) + (az - (st.az || 0)) * Math.min(1, dt * 16); st.ax = (st.ax || 0) + (ax - (st.ax || 0)) * Math.min(1, dt * 16); p[4] += st.az * .45; p[7] += st.az; p[8] -= st.ax; p[5] -= st.ax * .4; p[2] += st.az * .0022; p[10] -= st.az * .6;
+  st.w = (st.w ?? 0) + (will - (st.w ?? 0)) * Math.min(1, dt * 11); if (v > .05) { const q = Math.min(1, dt * 14); if (st.dx === undefined || st.w < .25) { st.dx = vx / v; st.dz = vz / v; } else { st.dx += (vx / v - st.dx) * q; st.dz += (vz / v - st.dz) * q; } } if (st.w < .01) { st.ph = 0; return p; }
+  const run = kl((v - 2.2) / 1.6), stride = (.62 + v * .36) * S * (1 + (Z.weit - 1) * (1 - run * .5)), duty = .62 - run * .2; st.ph = ((st.ph || 0) + dt * Math.max(v, .55 + dreh * .5) / stride) % 1; const w = st.w, dx = st.dx || 0, dz = st.dz || 0, amp = v > .05 ? stride * duty / 2 / S : 0, ab = 26 + run * 34, spur = 1 - Math.abs(dz) * (1 - run) * .22;
   for (const [i, o] of [[0, 24], [1, 29]]) {
-    const q = (st.ph + i * .5) % 1, sw = q >= duty, u = sw ? (q - duty) / (1 - duty) : q / duty, f = sw ? -1 + 2 * (u * u * (3 - 2 * u)) : 1 - 2 * u, k = 1 - run * .72, hx = p[o] * k, hz = p[o + 2] * k;
-    p[o] += (hx + dx * f * amp - p[o]) * w; p[o + 2] += (hz + dz * f * amp - p[o + 2]) * w; p[o + 1] += w * (sw ? lift(u) * (.07 + run * .30) : 0) + w * run * (sw ? .06 * u : 0); p[o + 4] = p[o + 4] * (1 - w * .6) + w * (sw ? (1 - u) * (28 + run * 30) - u * 14 * dz : Math.max(0, u - .6) * 70 * Math.max(.3, dz)); p[o + 3] *= 1 - w * run;
+    const q = (st.ph + i * .5) % 1, sw = q >= duty, u = sw ? (q - duty) / (1 - duty) : q / duty, f = sw ? -1 + 2 * (u * u * (3 - 2 * u)) : 1 - 2 * u, k = (1 - run * .72) * spur * (1 + (Z.breit - 1) * Math.abs(dz)), hx = p[o] * k, hz = p[o + 2] * (1 - run * .72);
+    // Fuß: Ferse setzt auf, rollt ab, stößt sich vom Ballen ab, die Ferse zieht im Lauf nach hinten hoch
+    const vorn = Math.max(0, dz), auf = 15 * vorn, pitch = sw ? (u < .45 ? ab * (1 - u / .45 * .35) : ab * .65 * (1 - (u - .45) / .55) - auf * Math.max(0, (u - .6) / .4)) : u < .2 ? -auf * (1 - u / .2) : Math.max(0, (u - .55) / .45) ** 1.5 * ab;
+    p[o] += (hx + dx * f * amp - p[o]) * w; p[o + 2] += (hz + dz * f * amp - (sw ? run * .16 * berg(u * 1.5) * vorn : 0) - p[o + 2]) * w; p[o + 1] += w * ((sw ? Math.sin(Math.PI * u ** .8) * (.055 + run * .30) * (1 + (Z.knie - 1) * (1 - run * .5)) : 0) + Math.sin(Math.max(0, -pitch) * D) * .15); p[o + 4] += (pitch * (.45 + .55 * Math.max(vorn, .2)) - p[o + 4]) * w; p[o + 3] *= 1 - w * Math.max(run, vorn * .5);
   }
-  const c = Math.cos(st.ph * Math.PI * 4), s = Math.sin(st.ph * Math.PI * 2); p[1] += w * (-.012 - run * .03 - c * (.012 + run * .025)); p[0] += w * s * .015; p[3] += w * (run * -p[3] + s * (5 + run * 9) * dz); p[6] += w * (run * -p[6] - s * (4 + run * 14) * dz); p[4] += w * run * 12; p[7] += w * (run * 16 * dz + 3 * dz); p[8] -= w * dx * 4;
-  if (run) for (const [o, sg] of [[12, -1], [15, 1]]) { const a = sg * s * run * w; p[o] += ((sg < 0 ? .3 : -.3) - p[o]) * run * w; p[o + 1] += (-.42 + Math.max(0, a) * .45 - p[o + 1]) * run * w; p[o + 2] += (.32 + a * .62 - p[o + 2]) * run * w; } else { p[12 + 2] -= w * s * .05; p[15 + 2] += w * s * .05; }
+  // Becken: tief beim Aufsetzen, hoch über dem Standbein, Gewicht wandert von Seite zu Seite. Im Lauf ist die Mitte der Stütze der tiefste Punkt
+  const T = Math.PI * 2, c = Math.cos(st.ph * 2 * T), cl = Math.cos((st.ph - .21) * 2 * T), s = Math.sin(st.ph * T), cs = Math.cos(st.ph * T), ca = Math.cos((st.ph - .05) * T), geh = 1 - run, hoch = 1 - run * w * .7;
+  p[1] *= hoch; p[4] *= hoch; p[7] *= hoch;
+  p[1] += w * (-.010 - run * .035 - (geh * c * .015 + run * cl * .034) * Z.wipp); p[0] += w * s * .022 * geh * Z.hueft * Math.max(.4, Math.abs(dz)); p[5] -= w * s * (2.6 * geh + 1.5 * run) * Z.hueft; p[3] += w * (run * -p[3] - cs * (5.5 + run * 8) * Math.min(1.6, Z.hueft) * dz); p[6] += w * (run * -p[6] + ca * (5 + run * 12) * dz); p[4] += w * run * 11; p[7] += w * (run * 15 * dz + (2.5 + Z.vor * geh) * dz + run * cl * 2.5); p[8] += w * (-dx * 4 + s * Z.wank * geh); p[9] += w * -ca * 2 * dz; p[10] -= w * run * 9; p[11] -= w * s * Z.wank * .5 * geh;
+  // Arme: Gegenarm zum Bein. In Deckung federn sie mit, abseits schwingen sie frei, im Lauf pumpen sie angewinkelt
+  for (const [o, e, sg] of [[12, 18, -1], [15, 21, 1]]) {
+    if (Z.fest === (sg < 0 ? 'L' : 'R')) { p[o + 1] += w * c * .012; continue; } const a = sg * ca * Math.sign(dz || 1) * Math.max(.35, Math.abs(dz)), sch = (.055 + frei * .24) * Z.arm * (.6 + .4 * Math.min(1, v / 1.8)); p[o + 2] += w * geh * a * sch; p[o + 1] += w * geh * (frei * Math.max(0, a) * .10 - c * .014 * Z.wipp); p[o] -= w * geh * frei * sg * Math.max(0, a) * -.05;
+    if (run) { const k = run * w; p[o] += ((sg < 0 ? 1 : -1) * (.33 - Math.max(0, a) * .14) - p[o]) * k; p[o + 1] += (-.46 + Math.max(0, a) * .52 + Math.max(0, -a) * .04 - p[o + 1]) * k; p[o + 2] += (.24 + a * .50 * Z.arm ** .5 - p[o + 2]) * k; p[e] += ((sg < 0 ? .5 : -.5) - p[e]) * k; p[e + 1] += (-.7 - p[e + 1]) * k; p[e + 2] += (-.9 - p[e + 2]) * k; }
+  }
   return p;
 }
