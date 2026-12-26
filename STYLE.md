@@ -1,6 +1,6 @@
 # Stil des Berliner Prügelspiels
 
-**Status: Der Look ist freigegeben (25.12.2026): Kleister in der realistischen Fassung.** Danach dazugekommen, Rückmeldung steht aus: Publikum, Block, Powerleiste, Superfähigkeiten, vier Controller, Griffsystem mit Hebeln und Würfen, Charakterwerte, 2 gegen 2.
+**Status: Der Look ist freigegeben (25.12.2026): Kleister in der realistischen Fassung.** Danach dazugekommen, Rückmeldung steht aus: Publikum, Block, Powerleiste, vier Controller, Griffsystem mit Hebeln und Würfen, Charakterwerte, 2 gegen 2. Am 26.12.2026 hat der Nutzer Besetzung, Orte und Waffen neu festgelegt: Raya und Späti-Moni sind raus, Nico, Jule, Generic, Yellow-Train und die Scooter-Boyz sind neu, dazu der Christopher Street Day.
 
 | Entscheidung | Wert |
 | --- | --- |
@@ -20,13 +20,13 @@ python3 serve.py 4173
 
 Dann <http://localhost:4173> öffnen. Alles liegt lokal, Internet ist nicht nötig. Der erste Vergleich der drei Stile liegt unter `vergleich.html`.
 
-Die Seite ist inzwischen zu viert spielbar: 1 gegen 1, 2 gegen 2 und jeder gegen jeden, mit Leben, K.o., Sieg, automatischer neuer Runde und Ton. Es fehlen die Arenagefahren.
+Die Seite ist inzwischen zu viert spielbar: 1 gegen 1, 2 gegen 2 und jeder gegen jeden, mit Leben, K.o., Sieg, automatischer neuer Runde, Ton und Arenagefahren.
 
 ## Hauptmenü und Tutorial
 
-- **Hauptmenü:** erscheint bei jedem Start. Die vier Figuren stehen zur Aufstellung, es läuft kein Kampf. Punkte: Loskloppen, Tutorial, Figuren, Ort, Ton. Stick oder W und S wählen, ✕ oder Enter nimmt, links und rechts ändern Ort und Ton.
+- **Hauptmenü:** erscheint bei jedem Start. Die vier zuletzt gewählten Figuren stehen zur Aufstellung, es läuft kein Kampf. Punkte: Loskloppen, Tutorial, Figuren, Ort, Gefahren, Ton. Stick oder W und S wählen, ✕ oder Enter nimmt, links und rechts ändern Ort, Gefahren und Ton.
 - **Zurück ins Hauptmenü:** Knopf oben links, L1 oder H auf der Seite „Wer haut mit?“, ○ oder Escape bei den Figuren.
-- **Tutorial:** zwölf Übungen für eine Person, mit den Zeichen des benutzten Geräts: Laufen, Rennen, Schnell, Stark, Spezial, Sprung, Block, Wurf, Hebel, Konter, Flasche, Super. Jede geschaffte Übung reißt einen Zettel vom Aushang ab. Niemand geht k. o. Options oder P öffnet Pause mit Überspringen und Von vorn.
+- **Tutorial:** zwölf Übungen für eine Person, mit den Zeichen des benutzten Geräts: Laufen, Rennen, Schnell, Stark, Spezial, Sprung, Block, Wurf, Hebel, Konter, Waffe, Super. Jede geschaffte Übung reißt einen Zettel vom Aushang ab. Niemand geht k. o. Options oder P öffnet Pause mit Überspringen und Von vorn.
 - **Dateien:** `js/ring/menue.js` (Bedienung), Menüpunkte unten in `js/ring/main.js`, Übungen und Texte in `UEBUNGEN` in `js/ring/schule.js`.
 
 ## Kampfstile
@@ -35,10 +35,15 @@ Die Seite ist inzwischen zu viert spielbar: 1 gegen 1, 2 gegen 2 und jeder gegen
 | --- | --- | --- | --- | --- |
 | Hausmeister Hotte | Ringer | Ellbogen, Schulter | Schulterramme | Aushebeln mit Bodenkontrolle |
 | Kalle Kettenblatt | Boxer | Gerade, Gerade, Haken | Aufwärtshaken | Seitwärtshaken |
-| Raya Nachspiel | Kickerin | Fronttritt, Rundtritt | Hoher Rundtritt | Drehtritt |
-| Späti-Moni | Straße | Schelle, Rückhand, Knie | Knie | Flasche aus der Tasche |
+| Sterni-Nico | Student | Schelle links, Schelle rechts | Knie | Flasche aus dem Kasten |
+| Lastenrad-Jule | Kiezmutter | Gerade, Gerade, Haken | Schulterramme | Hoher Rundtritt |
+| Generic | Mitte | Fronttritt, Rundtritt | Hoher Rundtritt | Drehtritt |
+| Yellow-Train | Straßenbahner | Schelle links, Schelle rechts | Schulterramme | Aufwärtshaken |
+| Scooter-Boyz | Rudel | Gerade, Gerade, Haken | Knie | Hoher Rundtritt |
 
-Alle: WASD laufen, Umschalt rennen, Leertaste springen, in der Luft oder im Rennen J, K oder L für den Sprungtritt. E greift den Gegner. Ist keiner nah, nimmt es am Rand eine Flasche. Mit Flasche schlägt J damit zu, sie zerbricht beim Treffer.
+Worauf der Witz zielt: bei Kalle auf den Lieferjob (eigene Marke, kein echtes Logo), bei den Scooter-Boyz auf das Machogehabe, das sich selbst widerlegt. Herkunft und Religion sind nie die Pointe. Bitte bei neuen Sprüchen so lassen.
+
+Alle: WASD laufen, Umschalt rennen, Leertaste springen, in der Luft oder im Rennen J, K oder L für den Sprungtritt. E greift den Gegner. Ist keiner nah, nimmt es eine Waffe vom Boden oder am Rand aus dem Publikum. Mit Waffe schlägt J damit zu.
 
 ## Vier Controller
 
@@ -49,13 +54,52 @@ Controller per USB oder Bluetooth verbinden und einen Knopf drücken, erst dann 
 | Laufen, rennen | Stick oder Steuerkreuz, R2 | Stick, RT | WASD, Umschalt |
 | Schnell, stark, Spezial | □, △, R1 | X, Y, RB | J, K, L |
 | Springen | ✕ | A | Leertaste |
-| Greifen, Flasche | ○ | B | E |
+| Greifen, Waffe | ○ | B | E |
 | Blocken | L2 | LT | I |
 | Super 1, 2, 3 | L1 mit □, △, ○ | LB mit X, Y, B | 1, 2, 3 |
 | Stärkste Super | R3 | R3 | O |
 | Pause | Options | Menü | P |
 
-Die Zuordnung steht in `js/ring/eingabe.js`. Meldet der Browser einen PlayStation-Controller ohne Standardbelegung, greift eine eigene Zuordnung. Sie ist aus dem Gedächtnis gesetzt und nur simuliert geprüft. Vier Controller sind das Maximum, die Tastatur kann einen davon ersetzen.
+Die Zuordnung steht in `js/ring/eingabe.js`. Meldet der Browser einen PlayStation-Controller ohne Standardbelegung, greift eine eigene Zuordnung. Sie ist aus dem Gedächtnis gesetzt und nur simuliert geprüft. Ein echter PS5-Controller funktioniert, das hat der Nutzer am 26.12.2026 getestet. Mehrere gleichzeitig sind noch nicht ausprobiert. Vier Controller sind das Maximum, die Tastatur kann einen davon ersetzen.
+
+## Waffen
+
+Zuschauende halten sie hin oder werfen alle 9 bis 15 Sekunden eine in den Ring. Werte und Vorrat je Ort stehen in `js/ring/waffen.js`.
+
+| Waffe | Hält | Wirkung |
+| --- | --- | --- |
+| Glasflasche | 1 Treffer | Zerbricht, tut ordentlich weh |
+| Bio-Lauch | 4 | Schwach, aber zäh |
+| Dönerspieß | 2 | Lange Reichweite, brennt nach |
+| Pömpel | 1 | Bleibt im Gesicht kleben, man sieht nichts |
+| Ampelmännchen | 2 | Schwer, beim ersten Treffer bleibt man stehen |
+| Taubenfutter | 1 | Tauben fallen über den Getroffenen her |
+| Regenbogenfahne | 3 | Wen sie trifft, der tanzt. Nur beim Christopher Street Day |
+
+## Orte
+
+Im Kampf sieht man nur einen schmalen Streifen über den Köpfen des Publikums. Wahrzeichen sind deshalb niedrig gebaut (höchstens etwa 10 m) und stehen mit ganzer Silhouette im Bild. Boden, Himmel und Licht stehen in `js/ring/places.js`, die Wahrzeichen in `js/ring/orte.js`.
+
+- **Leopoldplatz:** Alte Nazarethkirche, dahinter der spitze Turm der neuen, Kaufhaus mit ewigem Räumungsverkauf, U-Bahn-Eingänge, gelbe Doppeldecker, Marktstände, Läden.
+- **Warschauer Brücke:** Oberbaumbrücke mit fahrender U1, Fernsehturm, Graffiti, Currywurstbude, Fotoautomat, brennende Einkaufswagen, S- und U-Schilder.
+- **Christopher Street Day:** Brandenburger Tor, Siegessäule, vier Wagen mit Boxentürmen, Regenbogenfahnen, Konfetti.
+
+## Arenagefahren
+
+Die ersten beiden Gefahren treffen alle gleich, auch Teampartner. Die erste kommt nach 16 bis 24 Sekunden, danach alle 28 bis 42. Allein durch eine Gefahr geht niemand k. o. Im Hauptmenü lassen sie sich ausschalten, im Tutorial kommen keine.
+
+| Ort | Vorwarnung | Was passiert | Ausweg |
+| --- | --- | --- | --- |
+| Leopoldplatz: Schrippenregen | Ansage, Flattern, Schatten mit rotem Ring | Tauben lassen 14 Schrippen fallen, viele gezielt auf Figuren. Wer getroffen wird, taumelt | Aus dem Schatten laufen oder blocken |
+| Warschauer Brücke: Zug | Ansage, Gong, Hupe, Signale und Licht werden rot | Der Fahrtwind wirft alle um rund vier Meter zur Seite, oft bis ins Publikum | Blocken, bis der Zug durch ist |
+| Christopher Street Day: Polonäse | Ruf „POLONÄSE!“ | Alle 17 bis 27 Sekunden tanzen fünf Zuschauende durch den Ring. Wen sie berühren, der muss kurz mittanzen. Kostet nur 2 Leben | Aus dem Weg gehen. Steht in `js/ring/tanz.js` |
+
+- **Blocken lohnt sich:** kein Schaden und etwas Schnauze dazu.
+- **Computergegner** reagieren in rund 6 von 10 Fällen richtig.
+- **Stellschrauben:** Abstände, Zahl der Schrippen, Windstärke und Können stehen oben in `js/ring/gefahr.js`.
+- **Weniger Bewegung:** Ist das im System eingestellt, wackelt das Bild nicht, das Licht pulsiert nicht und es fliegt weniger Papier.
+
+Gemessen mit den ersten vier Figuren, nur Computer, gut eine Stunde Spielzeit in allen drei Spielarten: Gefahren machen 3 bis 8 Prozent des Schadens aus. Wer nur dasteht, verliert pro Schrippenregen etwa 16 und pro Zug etwa 9 Leben von rund 90. Bildzeit bei 1431 × 908: am Leopoldplatz unverändert gut 3 ms, unter der Brücke 4,5 statt 3,3 ms, solange der Zug fährt.
 
 ## 2 gegen 2
 
@@ -74,9 +118,12 @@ Jede Figur hat 40 Punkte. Werte und Formeln stehen in `js/ring/werte.js`.
 | Figur | Stärke | Vitalität | Ausdauer | Tempo | Nehmerqualität | Griffkunst |
 | --- | --- | --- | --- | --- | --- | --- |
 | Hotte | 9 | 8 | 4 | 3 | 8 | 8 |
-| Kalle | 7 | 6 | 9 | 8 | 6 | 4 |
-| Raya | 4 | 5 | 8 | 10 | 4 | 9 |
-| Moni | 8 | 9 | 6 | 5 | 9 | 3 |
+| Kalle | 6 | 7 | 8 | 9 | 6 | 4 |
+| Nico | 8 | 8 | 5 | 5 | 9 | 5 |
+| Jule | 7 | 7 | 8 | 7 | 5 | 6 |
+| Generic | 4 | 5 | 8 | 10 | 4 | 9 |
+| Yellow-Train | 7 | 9 | 5 | 2 | 10 | 7 |
+| Boyz | 7 | 9 | 6 | 6 | 7 | 5 |
 
 - **Stärke:** Schaden mit Schlägen, Tritten und Würfen. **Vitalität:** Länge des Lebensbalkens. **Ausdauer:** Puste für Angriffe, Rennen und Hebel. **Tempo:** Laufen und Schlagen. **Nehmerqualität:** weniger Schaden, stabilere Deckung. **Griffkunst:** stärkere Hebel, längeres Konterfenster, leichteres Befreien.
 - Bei null Leben **wackelt** man. Erst der nächste harte Treffer, Wurf oder Hebel wirft einen raus. Wer sechs Sekunden nichts abbekommt, erholt sich etwas.
@@ -90,8 +137,11 @@ Greifen führt in die Klammer, von hinten in den Rückengriff. Dort: □ Hebel, 
 | --- | --- | --- | --- |
 | Hotte | Überwurf, Aushebeln, Hüftwurf | Guillotine, Abführgriff | Schulterhebel, Kniehebel, Ellbogensturz |
 | Kalle | Beinsichel, Einbeiner, Schulterwurf | Abführgriff, Guillotine, Fliegender Armhebel | Armhebel, Fußhebel, Reitsitz mit Fäusten |
-| Raya | Überkopfwurf, Beinsichel, Schulterwurf | Fliegender Armhebel, Dreieckswürger, Guillotine | Armhebel, Kniehebel, Ellbogensturz |
-| Moni | Schulterwurf, Einbeiner, Überkopfwurf | Guillotine, Abführgriff, Dreieckswürger | Schulterhebel, Fußhebel, Reitsitz mit Fäusten |
+| Nico | Schulterwurf, Einbeiner, Überkopfwurf | Guillotine, Abführgriff, Dreieckswürger | Schulterhebel, Fußhebel, Reitsitz mit Fäusten |
+| Jule | Beinsichel, Aushebeln, Überkopfwurf | Abführgriff, Guillotine, Dreieckswürger | Armhebel, Fußhebel, Ellbogensturz |
+| Generic | Überkopfwurf, Beinsichel, Schulterwurf | Fliegender Armhebel, Dreieckswürger, Guillotine | Armhebel, Kniehebel, Ellbogensturz |
+| Yellow-Train | Überwurf, Einbeiner, Schulterwurf | Abführgriff, Guillotine | Schulterhebel, Kniehebel, Ellbogensturz |
+| Boyz | Aushebeln, Beinsichel, Hüftwurf | Guillotine, Fliegender Armhebel, Abführgriff | Armhebel, Kniehebel, Reitsitz mit Fäusten |
 
 Alle können von hinten Rückenbrücke und Rückenwürger. Bewegungen und Zuteilung (`REPERTOIRE`) stehen in `js/ring/griffe.js`. Die Techniken sind allgemeine Kampfsporttechniken, keine Moves aus einem anderen Spiel.
 
@@ -116,14 +166,17 @@ Derselbe Schlag mehrmals hintereinander bringt immer weniger. **O** löst die st
 | Figur | Stufe 1 | Stufe 2 | Stufe 3 |
 | --- | --- | --- | --- |
 | Hotte | **Nass gewischt:** Halbkreis mit dem Mopp, auf den Pfützen rutscht aus, wer rennt | **214 Schlüssel:** Schlüsselbund fliegt hin und zurück | **Hausordnung, Paragraf 1:** Das Aushangbrett fällt vom Himmel, ein Schatten warnt |
-| Kalle | **Vorfahrt:** Ramme mit dem Vorderrad, blockt dabei von vorn | **Radweg:** Rote Spur rollt aus, drei Lieferräder rasen durch | **Lieferung in drei Minuten:** Zwölf Bestellungen in alle Richtungen |
-| Raya | **Fächerschelle:** Drei Schellen im Takt | **Kurz Nebel:** Verschwindet und tritt von hinten zu | **130 BPM:** Drei Bassringe, wer nicht springt, muss tanzen |
-| Moni | **Kronkorken:** Drei geschnippte Kronkorken | **Schrippenwurf:** Neun Schrippen von gestern, danach kommen die Tauben | **Kasten Brause:** Schütteln, drei, zwei, eins, Fontäne |
+| Kalle | **Bei Rot gefahren:** Fünf Sekunden Vollgas. Wer im Weg steht, wird angefahren. | **Radweg:** Drei Lieferräder kommen durch. Runter von der roten Spur! | **Lieferung in drei Minuten:** Zwölf Bestellungen in alle Richtungen. Blocken hilft. |
+| Nico | **Kronkorken:** Drei Kronkorken mit dem Feuerzeug, einer nach dem anderen. | **Wegbier:** Heilt und macht sechs Sekunden lang schmerzfrei. | **Kasten Sterni:** Schütteln, hinstellen, drei, zwei, eins, Fontäne. Abstand halten! |
+| Jule | **Sturmklingel:** Klingelt alle vor ihr aus dem Weg. Blocken hilft. | **Zwei Kinder vorne drin:** 80 Kilo Lastenrad. Mit dem Stick lenken. | **Wir müssen reden:** Eine Ich-Botschaft, bis alle einschlafen. Wer blockt, hält sich die Ohren zu. |
+| Generic | **Iced Matcha:** Hafermilch macht rutschig. Nicht durch die Pfütze rennen. | **Nicht auf der Liste:** Ein Blick, eine Hand, und du fliegst zurück in die Schlange. | **KLONEN:** Fünf Sekunden zu viert. Welche ist die echte? Klone platzen beim ersten Treffer. |
+| Yellow-Train | **Tür schließen:** Zweieinhalb Sekunden kommt von vorn keiner rein. Wer es versucht, prallt ab. | **HAAAAAALT!:** Zwei Sekunden Stillstand für alle. Wer gerade springt, hört nichts. | **In den Tunnel einfahren:** Die Bahn kommt. Ausnahmsweise pünktlich. Runter von den Gleisen! |
+| Boyz | **Flüsterpost:** Sieben Sekunden lang schlagen alle drei mit. | **Zu dritt auf dem Roller:** Einmal quer durch den Ring. Mit dem Stick lenken. | **Is nur Bruderliebe:** Gruppenumarmung, bis die Luft weg ist. Auf Abstand bleiben! |
 
 ## Ton
 
 - **Herkunft:** Alles wird beim Laden im Browser berechnet, in `js/ring/klang.js`. Es gibt keine Aufnahmen, keine Downloads und keine fremde Musik.
-- **Musik:** Leopoldplatz hat einen gemütlichen Kopfnicker mit 92 Schlägen pro Minute, die Warschauer Brücke einen treibenden Bass mit 130. Jedes Stück hat zwei Spuren. Die zweite kommt dazu, wenn jemand wackelt, die Schnauze voll ist oder das Publikum tobt.
+- **Musik:** Leopoldplatz hat einen gemütlichen Kopfnicker mit 92 Schlägen pro Minute, die Warschauer Brücke einen treibenden Bass mit 130, der Christopher Street Day Disco-House mit 126. Jedes Stück hat zwei Spuren. Die zweite kommt dazu, wenn jemand wackelt, die Schnauze voll ist oder das Publikum tobt.
 - **Publikum:** Gemurmel und Toben folgen der Stimmung der Zuschauer. Dazu kommen einzelne Rufe, Gelächter und Raunen. Die Stimmen sind Kauderwelsch ohne Wörter.
 - **Kampf:** Faust, Tritt, Schelle, Block, Konter, Griffe, Hebel und jede Superfähigkeit klingen anders. Häufige Klänge haben mehrere Fassungen.
 - **Bedienen:** Der Knopf „Ton an“, die Taste N oder Create am Controller wechseln zwischen Ton an, ohne Musik und Ton aus.
@@ -151,6 +204,18 @@ Grundlage: zwei Aufnahmen von Kämpfen zu viert aus Def Jam: Fight for NY (etwa 
 
 Vier Figuren, 106 Zuschauende, Schatten und Bewegung. Median über 120 Bilder, Apple M4 Pro, eingebauter Browser der Claude-App. Für 60 Bilder pro Sekunde sind 16,7 ms Zeit.
 
+Neue Besetzung und neue Orte (26.12.2026), 1920 × 1080, mit Nico, Jule, Generic und den Scooter-Boyz:
+
+| Ort | Median | Langsamste 5 % ab | Dreiecke |
+| --- | --- | --- | --- |
+| Leopoldplatz | 5,2 ms | 6,7 ms | etwa 3,6 Mio. |
+| Warschauer Brücke | 3,7 ms | 4,6 ms | etwa 3,6 Mio. |
+| Christopher Street Day mit Polonäse | 4,2 ms | 5,0 ms | etwa 3,7 Mio. |
+
+Balance der neuen Besetzung, nur Computer gegen Computer, jede Figur 72 Duelle: Hotte 42 Siege, Jule 40, Generic 37, Yellow-Train 35, Boyz 35, Nico 32, Kalle 31. Jeder gegen jeden streut stärker: In 70 Runden gewann Nico 38 Prozent seiner Kämpfe, Hotte 13. Gegen Menschen ist die Balance nicht gemessen. Ein Kampf zu viert dauert meist 70 bis 100 Sekunden. Dazu 32.000 Bilder mit Zufallseingaben für vier Menschen ohne Fehler. Prüfwerkzeug: `tools/probe.js` (`dauer`, `liga`, `rundum`).
+
+**Ältere Werte mit den ersten vier Figuren:**
+
 | Auflösung | Leopoldplatz | Warschauer Brücke | Dreiecke |
 | --- | --- | --- | --- |
 | 1920 × 1080 | 4,2 ms | 4,5 ms | etwa 3,0 Mio. |
@@ -168,16 +233,16 @@ Nicht gemessen: andere Rechner. 3 Millionen Dreiecke sind für einen älteren La
 
 ## Wiederverwendung im Spiel
 
-- `models/*.bin`: vier Figuren mit je 80.000 bis 90.000 Dreiecken, zwölf Zuschauende mit 8.000 bis 10.000. Gemeinsames Skelett mit 22 Knochen.
+- `models/*.bin`: neun Körper (sieben Figuren, die Scooter-Boyz sind drei) mit je 80.000 bis 90.000 Dreiecken, zwölf Zuschauende mit 8.000 bis 10.000. Gemeinsames Skelett mit 22 Knochen.
 - `js/ring/model.js`: lädt ein Modell. `js/ring/ink.js`: Kleister-Material, Kontur und Publikumsmaterial.
 - `js/ring/motion.js`: Posen, Clips, Griffpaare, Laufen und Trefferzeiten als Daten.
-- `js/ring/crowd.js`, `js/ring/places.js`: gewürfeltes Publikum mit Flaschen, beide Orte.
+- `js/ring/crowd.js`, `js/ring/places.js`: gewürfeltes Publikum mit Waffen, die drei Orte. `js/ring/waffen.js`, `js/ring/tanz.js`: Waffen und Polonäse.
 - `js/ring/helfer.js`: Zuschauende, die fangen, festhalten, schieben und Flaschen reichen.
-- `js/ring/super.js`: die zwölf Superfähigkeiten samt Requisiten. Namen, Sprüche und Reichweiten stehen oben in `SUPER`.
+- `js/ring/super.js`, `js/ring/kiez.js`: die 21 Superfähigkeiten samt Requisiten. Namen, Sprüche und Reichweiten stehen oben in `SUPER` und `SUPER_NEU`.
 - `js/ring/fight.js`: Bewegung, Treffer, Griffe, Block, Schnauze, Rand und Sparring. `in` und `act()` sind die Eingabe jeder Figur.
 - `js/ring/griffe.js`, `js/ring/werte.js`: Griffe und Charakterwerte. `js/ring/eingabe.js`, `js/ring/runde.js`: Controller und Beitrittsseite.
 - `tools/bake.py`: baut die Modelle neu. Braucht den Datenordner von MakeHuman (`makehuman/data`), der nicht beiliegt. Zum Spielen ist er nicht nötig.
-- Es fehlen: die Arenagefahren (Schrippenregen, Zug).
+- `js/ring/gefahr.js`: Arenagefahren. Der Schlüssel in `START` ist die `id` des Orts, so kommt eine neue dazu.
 
 ## Grenzen des Looks
 
@@ -215,7 +280,9 @@ Aufwand und Risiko sind Einschätzungen für den Weg zum spielbaren Spiel, keine
 
 Kleister als Basis. Die Tintenkontur trennt vier Figuren auch auf einem schlechten Fernseher vom Hintergrund, und Treffer, Effekte und Anzeige sprechen schon dieselbe Sprache. Sinnvolle Beimischung: die größeren Köpfe und Hände aus Knete. Das sind Zahlen unter `prop` in `js/styles.js`, kein neues Modell.
 
-## Figuren
+## Figuren der ersten Runde
+
+Überholt, die aktuelle Besetzung steht oben unter „Kampfstile“.
 
 | Figur | Wumms | Tempo | Nehmerqualität | Schnauze | Angriff | Spezial |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -226,7 +293,7 @@ Kleister als Basis. Die Tintenkontur trennt vier Figuren auch auf einem schlecht
 
 Weitere Ideen, nur als Text (`IDEAS` in `js/fighters.js`): Herr Zivil, Founder Finn, Umzugs-Uli, Heute-nicht-Heike, Lauben-Lutz, Baustellen-Bernd.
 
-## Arenen
+## Arenen der ersten Runde
 
 - **Leopoldplatz:** Markttag vor der Backsteinkirche. Gefahr „Schrippenregen“: Ein Taubenschwarm pflügt über den Platz, wer nicht springt, fliegt mit.
 - **Unter der Warschauer Brücke:** Genietete Träger, Gleise, Sprühfarbe. Gefahr „Zug fährt durch“: Die Lampe springt um, dann rauscht ein Zug über das hintere Gleis.

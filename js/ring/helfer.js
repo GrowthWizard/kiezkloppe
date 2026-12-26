@@ -17,6 +17,7 @@ const HALTUNG = {
   halt: pose({ hip: [0, -.09, 0], ch: [0, 6, 0], hd: [0, -4, 0], hL: [.24, -.18, .60], hR: [-.24, -.18, .60], eL: [.7, -1, -.2], eR: [-.7, -1, -.2], fL: [.17, 0, .12, 14, 0], fR: [-.17, 0, -.14, -20, 0], roll: [20, 20] }),
   reich: pose({ hip: [0, -.04, .05], ch: [22, 10, 0], hL: [.34, -.62, .25], hR: [-.10, .02, .92], eR: [-.8, -1, 0], fL: [.13, 0, .02, 10, 0], fR: [-.12, 0, .14, -10, 0], roll: [0, -60] }),
 };
+const TANZ = [pose({ hip: [.07, -.04, 0], hr: [12, 0, -6], ch: [-10, 4, 6], hd: [0, -4, 8], hL: [.30, .62, .22], hR: [-.34, .50, .30], eL: [1, -.4, 0], eR: [-1, -.4, 0], fL: [.13, 0, .05, 10, 0], fR: [-.13, 0, -.05, -10, 0] }), pose({ hip: [-.07, -.04, 0], hr: [-12, 0, 6], ch: [10, 4, -6], hd: [0, -4, -8], hL: [.42, .48, .30], hR: [-.24, .64, .22], eL: [1, -.4, 0], eR: [-1, -.4, 0], fL: [.13, 0, .05, 10, 0], fR: [-.13, 0, -.05, -10, 0] })];
 class Gast {
   constructor(model, near) { this.model = model; this.near = near; this.body = buildBody(model); this.so = new Solver(this.body, model.h.sole); this.root = new THREE.Group(); this.root.add(this.body.root); this.cur = new Float32Array(NP); this.tmp = new Float32Array(NP); this.a = new Float32Array(NP); this.p = new V(); this.v = new V(); this.g = {}; }
   nimm(s) {
@@ -35,18 +36,21 @@ export function makeHelfer(crowd) {
     // Links und rechts packt je jemand einen Arm
     halte(f, n) { const an = Math.atan2(n.x, n.z), p = f.p.clone().addScaledVector(n, .6), l = um(p).filter(([d, s]) => d < 1.9 && frei(s)).map(([d, s]) => [d, s, wrap(s.a - an)]), a = l.find((q) => q[2] < 0), b = l.find((q) => q[2] >= 0); if (!a || !b) return false; for (const [q, seite] of [[a, -1], [b, 1]]) { const g = hole(q[1], 'halt'); g.f = f; g.nx = n.x; g.nz = n.z; g.seite = seite; } return true; },
     reiche(s, f) { if (!frei(s)) return; const g = s.rig?.mode === 'reich' ? s.rig : hole(s, 'reich'); if (g) { g.f = f; g.frei = .5; } },
+    // Nachbarn aus der ersten Reihe für die Polonäse, der Reihe nach
+    tanze(n) { const a = Math.random() * 6.283, l = vorn.filter((s) => frei(s) && !s.prop).map((s) => [Math.abs(wrap(s.a - a)), s]).sort((x, y) => x[0] - y[0]).slice(0, n), out = []; for (const [, s] of l) { const g = hole(s, 'tanz'); if (g) { g.f = null; g.zx = s.x; g.zz = s.z; g.zy = s.yaw; g.takt = 0; g.reihe = out.length; g.nx = g.nz = undefined; out.push(g); } } return out; },
     leeren() { for (const g of [...live]) weg(g); },
     update(dt, list) {
       const R = crowd.R, e = crowd.u.uEx.value;
       for (const f of list) { const r = Math.hypot(f.p.x, f.p.z); if (r < R - 1.15 || f.weg) continue; let i = 0; for (const [d, s] of um(f.p)) { if (i++ >= 3 || d > 1.45) break; if (!s.rig || s.rig.mode === 'heim') { const g = hole(s, 'wach'); if (g) g.f = f; } } }
       for (const g of [...live]) {
-        const s = g.s, f = g.f; g.t += dt; let want = null, tx = s.x, tz = s.z, ty = s.yaw, k = 1, stark = .12;
+        const s = g.s, f = g.f || list[0]; g.t += dt; let want = null, tx = s.x, tz = s.z, ty = s.yaw, k = 1, stark = .12;
         const r = Math.hypot(f.p.x, f.p.z), da = Math.hypot(f.p.x - s.x, f.p.z - s.z), clip = f.clip?.n;
         if (g.mode === 'wach') { ty = Math.atan2(f.p.x - s.x, f.p.z - s.z); want = HALTUNG.wach; if (da > 1.7 || r < R - 1.4) { g.mode = 'heim'; g.t = 0; } }
         else if (g.mode === 'reich') { ty = Math.atan2(f.p.x - s.x, f.p.z - s.z); want = HALTUNG.reich; stark = .1; g.frei -= dt; if (g.frei < 0 || !s.prop?.has) { g.mode = 'heim'; g.t = 0; } }
         else if (g.mode === 'fang') {
           if (clip === 'fang') { g.stoss = 0; want = HALTUNG.fang; const nx = g.nx, nz = g.nz, q = g.seite, tief = q ? .60 : .66, quer = q * .46; tx = f.p.x + nx * tief + nz * quer; tz = f.p.z + nz * tief - nx * quer; stark = .06; } else { g.stoss += dt; want = HALTUNG.stoss; tx = g.p.x; tz = g.p.z; stark = .05; if (g.stoss > .34) { g.mode = 'heim'; g.t = 0; } } ty = Math.atan2(-g.nx, -g.nz) - g.seite * .35;
         } else if (g.mode === 'halt') { want = HALTUNG.halt; const nx = g.nx, nz = g.nz; tx = f.p.x + nx * .30 + nz * g.seite * .56; tz = f.p.z + nz * .30 - nx * g.seite * .56; ty = Math.atan2(-nx, -nz) - g.seite * .85; stark = .09; if (clip !== 'gehalten') { g.mode = 'heim'; g.t = 0; } }
+        else if (g.mode === 'tanz') { tx = g.zx; tz = g.zz; ty = g.zy; stark = .13; want = mix(new Float32Array(NP), TANZ[0], TANZ[1], .5 + .5 * Math.sin((g.takt + g.reihe * .5) * Math.PI)); }
         if (g.mode === 'heim') { k = 0; want = null; if (g.t > .45 && g.k < .03 && Math.hypot(g.p.x - s.x, g.p.z - s.z) < .04) { weg(g); continue; } }
         // Platz wechseln, Füße laufen mit
         const ox = g.p.x, oz = g.p.z, q = 1 - Math.exp(-dt / (g.mode === 'heim' ? .16 : stark)); g.p.x += (tx - g.p.x) * q; g.p.z += (tz - g.p.z) * q; g.p.y += ((Math.hypot(g.p.x, g.p.z) < R + .5 ? s.y0 - s.y : s.y0) - g.p.y) * q; g.yaw += wrap(ty - g.yaw) * (1 - Math.exp(-dt * 11)); const vx = (g.p.x - ox) / Math.max(dt, .001), vz = (g.p.z - oz) / Math.max(dt, .001); g.v.x += (vx - g.v.x) * .35; g.v.z += (vz - g.v.z) * .35;

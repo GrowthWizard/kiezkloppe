@@ -122,6 +122,16 @@ const M = {
     for (let i = 0; i < a.length; i++) { const m = a[i] + bass[i] * .8 + st[i] * .5; l[i] = m + fl[i] + st[i] * .3; r[i] = m + fr[i] - st[i] * .2; dl[i] = d[i] + ac[i] * .85; dr[i] = d[i] + ac[(i + 380) % ac.length] * .85; } return { bpm: 130, sr: SR, k: zusammen([l, r], .8), druck: zusammen([dl, dr], .8) };
   },
 };
+Object.assign(M, {
+  // Christopher Street Day: Disco-House, 126 Schläge, F-Dur, Klavierstiche und offener Bass
+  csd: () => {
+    const B = 60 / 126, s = 32 * B, T = trommel(), a = leer(s), l = leer(s), r = leer(s), d = leer(s), dl = leer(s), dr = leer(s), st = leer(s), bass = leer(s), me = leer(s), AK = [[41, 57, 60, 64, 67], [38, 57, 60, 62, 65], [46, 58, 62, 65, 69], [36, 58, 60, 64, 67]];
+    for (let x = 0; x < 32; x++) { plus(a, T.K, x * B, .92); plus(a, T.O, (x + .5) * B, .30); if (x % 2) plus(a, T.C, x * B, .46); for (let y = 0; y < 1; y += .25) plus(d, T.H, (x + y) * B, y === .75 ? .22 : .13); const w = AK[(x / 8 | 0) % 4][0]; for (const [y, n] of [[0, 0], [.5, 12], [.75, 12]]) synth(bass, (x + y) * B, y ? .10 : .18, hz(w - 12 + n), { amp: .5, cut: 900, cut2: 260, q: 1.4, ab: .03 }); }
+    for (let t = 0; t < 8; t++) { const ak = AK[(t / 2 | 0) % 4].slice(1); for (const x of t % 2 ? [.5, 1.25, 2, 2.75] : [0, .75, 1.5, 2.5, 3.25]) for (const m of ak) { klang(st, (t * 4 + x) * B, [[hz(m), .20, .10], [hz(m) * 2, .11, .06], [hz(m) * 3, .06, .03]]); synth(st, (t * 4 + x) * B, .07, hz(m), { amp: .035, cut: 3000, cut2: 900, stimmen: 2, streu: .005, ab: .05 }); } } echo(st, B * .75, .22, 2);
+    for (const [x, m, len] of [[0, 72, .5], [.75, 74, .5], [1.5, 76, 1], [3, 72, .5], [4, 79, .75], [5, 77, .5], [6, 76, 1.5], [8, 74, .5], [8.75, 72, .5], [9.5, 74, 1], [11, 69, .5], [12, 77, .75], [13, 76, .5], [14, 74, 1.5], [16, 74, .5], [16.75, 77, .5], [17.5, 81, 1], [19, 77, .5], [20, 81, .75], [21, 79, .5], [22, 77, 1.5], [24, 76, .5], [24.75, 79, .5], [25.5, 84, 1.5], [28, 82, .5], [28.75, 79, .5], [29.5, 76, .5], [30.5, 74, 1]]) synth(me, x * B, len * B * .85, hz(m), { amp: .17, cut: 3400, cut2: 1800, stimmen: 3, streu: .006, an: .015, ab: .06 }); echo(me, B * .75, .34, 3);
+    for (let i = 0; i < a.length; i++) { const p = .45 + .55 * Math.min(1, ((i / SR / B) % 1) * 2.2), m = a[i] + bass[i] * .75 * p; l[i] = m + st[i] * .9 * p; r[i] = m + st[(i + 300) % st.length] * .9 * p; dl[i] = d[i] + me[i] * .8; dr[i] = d[i] + me[(i + 420) % me.length] * .8; } return { bpm: 126, sr: SR, k: zusammen([l, r], .8), druck: zusammen([dl, dr], .8) };
+  },
+});
 // Mehrere Fassungen, damit dieselbe Schelle nicht zweimal gleich klingt
 export const FASSUNGEN = { faust: 4, tritt: 4, schelle: 3, gross: 3, block: 3, wusch: 4, wuschtief: 3, schritt: 4, schrippe: 3, klingel: 2, oh: 2, hurra: 2, ruf: 4, lachen: 2, knarz: 2 };
 export const NAMEN = [...Object.keys(E), ...Object.keys(P)], STUECKE = Object.keys(M);
