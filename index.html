@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stil-Labor: Kleister, realistisch</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/ring.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body data-view="ring" data-ort="leo">
+<canvas id="gl" aria-label="3D-Vorschau. Ziehen dreht die Ansicht."></canvas>
+<header>
+  <div class="gruppe" role="group" aria-label="Ansicht"><button data-k="ansicht" data-v="ring">Im Ring</button><button data-k="ansicht" data-v="figuren">Figuren</button></div>
+  <div class="gruppe" role="group" aria-label="Ort"><button data-k="ort" data-v="leo">Leopoldplatz</button><button data-k="ort" data-v="bruecke">Warschauer Brücke</button></div>
+  <div class="gruppe nur-ring" role="group" aria-label="Spielart"><button data-k="gegner" data-v="1">1 gegen 1</button><button data-k="gegner" data-v="2">2 gegen 2</button><button data-k="gegner" data-v="3">Alle vier</button></div>
+  <button id="wer_spielt" class="nur-ring">Controller</button>
+  <button id="neu" class="nur-ring">Neues Publikum</button>
+  <button id="ton" title="Wechselt zwischen Ton an, ohne Musik und Ton aus. Taste N.">Ton an</button>
+  <a href="vergleich.html#stil=kleister&amp;ansicht=vergleich">Stilvergleich</a>
+  <ul id="schnauze" class="nur-ring" aria-label="Schnauze: Powerleiste mit drei Stufen"></ul>
+</header>
+<section id="wer" aria-live="polite">
+  <p class="stil"></p><h1></h1><p class="satz"></p>
+  <div class="bogen"></div>
+  <ol id="super"></ol>
+  <div id="demos" role="group" aria-label="Bewegung zeigen"></div>
+</section>
+<nav aria-label="Figur"><button data-k="figur" data-v="hotte">Hotte<small>Ringer</small></button><button data-k="figur" data-v="kalle">Kalle<small>Boxer</small></button><button data-k="figur" data-v="raya">Raya<small>Kickerin</small></button><button data-k="figur" data-v="moni">Moni<small>Straße</small></button></nav>
+<aside class="nur-ring"><button id="hilfe" aria-expanded="true" aria-controls="anleitung">Steuerung</button><dl id="anleitung"><div id="tasten"></div></dl></aside>
+<p id="tipp" hidden><kbd>E</kbd> Flasche schnappen</p>
+<div id="ansage" hidden aria-hidden="true"><b></b><strong></strong><span></span></div>
+<p id="ruf" hidden aria-hidden="true"></p>
+<div id="touch" aria-label="Steuerung per Berührung"><div id="stick"></div><div class="tk"><button data-act="j">J</button><button data-act="k">K</button><button data-act="l">L</button><button data-act=" ">Sprung</button><button data-act="e">Griff</button><button data-halt="block">Block</button><button data-act="o" class="so">Super</button></div></div>
+<div id="marken" aria-hidden="true"></div>
+<div id="sieg" hidden role="status"><b></b><strong></strong><span></span></div>
+<section id="runde" hidden aria-labelledby="runde_t">
+  <div class="oben"><h1 id="runde_t">Wer haut mit?</h1><p id="stand" role="status"></p><button id="los">Los jeht’s</button></div>
+  <div id="plakate"></div>
+  <div class="unten"><p><b>Controller</b> Stick wählt die Figur, □ Team, △ Spielart, ✕ bereit, ○ raus.<br><b>Tastatur</b> A und D Figur, T Team, M Spielart, J bereit, Escape raus.</p>
+    <p><b>Im Kampf</b> □ schnell, △ stark, R1 Spezial, ✕ springen, ○ greifen, L2 blocken, R2 rennen, L1 mit □ △ ○ Super, Options Pause.<br><b>Im Griff</b> □ Hebel, △ Wurf, ○ ins Publikum. Wer gepackt wird, kontert sofort mit ○.</p><div class="gruppe" role="group" aria-label="Spielart"><button data-k="gegner" data-v="3">Jeder gegen jeden</button><button data-k="gegner" data-v="2">2 gegen 2</button><button data-k="gegner" data-v="1">Nur wir</button></div></div>
+</section>
+<p id="tonhinweis" role="status" hidden>Einmal klicken für Ton</p>
+<p id="load" role="status">Ring wird aufgebaut …</p>
+<noscript>Diese Vorschau braucht JavaScript.</noscript>
+<script type="module">import('./js/ring/main.js').catch((e) => { document.getElementById('load').textContent = 'Die Vorschau konnte nicht laden. Bitte die Seite neu laden.'; throw e; });</script>
+</body>
+</html>

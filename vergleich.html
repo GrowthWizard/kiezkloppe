@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stil-Labor: Berliner Prügelspiel</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/main.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}</script>
+</head>
+<body data-style="kleister" data-view="figuren">
+<canvas id="gl" aria-label="3D-Vorschau. Ziehen zum Drehen."></canvas>
+<header>
+  <div class="styles" role="group" aria-label="Stilrichtung"></div>
+  <nav aria-label="Ansicht"></nav>
+</header>
+<main id="ui"></main>
+<div id="tags" aria-hidden="true"></div>
+<p id="load" role="status">Figuren werden gebaut …</p>
+<noscript>Diese Vorschau braucht JavaScript.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

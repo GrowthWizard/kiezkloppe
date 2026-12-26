@@ -1,0 +1,133 @@
+/* Grundgerüst: Layout ist gleich, Haut kommt pro Stil über body[data-style]. */
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; }
+body { font: 500 16px/1.45 var(--text); color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; }
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#gl:active { cursor: grabbing; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+h1, h2, b, strong { font-family: var(--display); font-weight: var(--dw); line-height: 1.05; }
+#load { position: fixed; inset: auto 0 45% 0; text-align: center; font: 700 20px var(--text); }
+
+body[data-style=kleister] { --ink: #241a3d; --paper: #fffdf4; --hi: #ff4f7d; --bg: #ffbe3b; --focus: #241a3d; --display: "Dela Gothic One"; --dw: 400; --text: "Familjen Grotesk"; }
+body[data-style=sperrstunde] { --ink: #f3e7cb; --paper: #17231f; --hi: #f3c67a; --bg: #1b2636; --focus: #ffd48a; --display: "Grenze Gotisch"; --dw: 700; --text: "Barlow Condensed"; font-size: 19px; line-height: 1.32; }
+body[data-style=knete] { --ink: #4a322e; --paper: #fff5e2; --hi: #d8452e; --bg: #bfe0d2; --focus: #4a322e; --display: "Chango"; --dw: 400; --text: "Gluten"; line-height: 1.4; }
+
+/* ---------- Kopf ---------- */
+header:has(.styles) { position: fixed; z-index: 5; inset: 18px 24px auto 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; pointer-events: none; }
+header:has(.styles) > * { pointer-events: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+[data-skin] { white-space: nowrap; }
+.styles button { padding: 9px 16px; min-height: 44px; }
+.styles button[aria-pressed=true] { box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px var(--paper); }
+[data-skin=kleister] { font: 400 17px/1.2 "Dela Gothic One"; background: #fffdf4; color: #241a3d; clip-path: none; }
+[data-skin=sperrstunde] { font: 700 22px/1 "Grenze Gotisch"; background: linear-gradient(#fdf0cc, #efcb84); color: #3a1d12; border-radius: 4px; }
+[data-skin=knete] { font: 400 16px/1.2 Chango; background: #f0b429; color: #4a322e; border-radius: 20px 24px 18px 26px; box-shadow: inset 0 -5px 7px #a8641055, inset 0 4px 5px #fff6; }
+nav button { padding: 9px 13px; min-height: 44px; font-weight: 700; font-family: var(--text); }
+nav { background: var(--paper); color: var(--ink); padding: 0 6px; }
+nav button:hover { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+nav button[aria-current] { text-decoration: underline; text-decoration-thickness: 5px; text-underline-offset: 6px; text-decoration-color: var(--hi); }
+[data-style=sperrstunde] nav { border-radius: 4px; }
+[data-style=knete] nav { border-radius: 22px 26px 20px 28px; box-shadow: inset 0 -5px 8px #c79a6a55; }
+
+/* ---------- Panel-Häute ---------- */
+.dossier, .place, .sheet { color: var(--ink); }
+[data-style=kleister] :is(.dossier, .place, .sheet > section, .roster, .info) { background: var(--paper); --torn: polygon(0 6px, 4% 0, 11% 5px, 19% 1px, 28% 6px, 37% 2px, 47% 7px, 56% 1px, 66% 5px, 76% 2px, 87% 6px, 95% 1px, 100% 5px, 100% calc(100% - 4px), 93% 100%, 84% calc(100% - 6px), 73% calc(100% - 1px), 61% calc(100% - 7px), 50% calc(100% - 2px), 39% calc(100% - 6px), 27% 100%, 15% calc(100% - 5px), 6% calc(100% - 1px), 0 calc(100% - 6px)); clip-path: var(--torn); }
+[data-style=sperrstunde] :is(.dossier, .place, .sheet > section, .roster) { background: #17231ff2; border: 1px solid #4b6a5c; outline: 5px solid #101916; border-radius: 3px; }
+[data-style=knete] :is(.dossier, .place, .sheet > section, .roster) { background: var(--paper); border-radius: 38px 30px 42px 28px; box-shadow: inset 0 -10px 14px #d9b98a66, inset 0 6px 8px #fff, 0 12px 0 #0000001a; }
+
+/* ---------- Figuren ---------- */
+.dossier { position: fixed; right: 40px; top: 50%; translate: 0 -50%; width: min(500px, 42vw); max-height: calc(100vh - 160px); overflow: auto; padding: 30px 32px 28px; margin-top: 14px; }
+.dossier h1 { font-size: clamp(30px, 3.1vw, 46px); }
+.dossier .role { margin-top: 6px; font-weight: 700; }
+blockquote { margin: 14px 0 10px; font-weight: 700; font-size: 1.16em; line-height: 1.3; }
+[data-style=kleister] .dossier h1 { color: var(--hi); }
+[data-style=sperrstunde] .dossier h1, [data-style=sperrstunde] .place h1 { font-size: clamp(38px, 4vw, 58px); color: #f7dca2; text-shadow: 0 0 26px #ffb76566; }
+[data-style=knete] .dossier h1, [data-style=knete] .place h1 { color: var(--hi); }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 26px; margin: 16px 0; }
+.stats dt { font-weight: 700; font-size: .92em; } .stats dd { margin: 0; }
+.pips { display: flex; gap: 3px; height: 16px; } .pips i { flex: 1; background: #241a3d1f; }
+[data-style=kleister] .pips i.on { background: var(--ink); clip-path: polygon(0 0, 100% 0, 100% 86%, 60% 100%, 0 90%); }
+[data-style=knete] .pips i { border-radius: 50%; background: #eadbc0; box-shadow: inset 0 -2px 2px #0002; } [data-style=knete] .pips { height: 15px; } [data-style=knete] .pips i.on { background: #6fae5a; box-shadow: inset 0 -3px 3px #0003, inset 0 2px 2px #fff6; }
+.tally { display: flex; gap: 6px; height: 26px; } .tally svg { height: 100%; } .tally path { stroke: #f3e7cb; stroke-width: 3; stroke-linecap: round; fill: none; }
+.skills { display: grid; gap: 12px; } .skills h2, .place h2 { font-size: 1.22em; margin-bottom: 3px; }
+[data-style=sperrstunde] :is(.skills, .place) h2 { font-size: 1.5em; color: #f7dca2; }
+[data-style=kleister] .big { background: #ffe14d; padding: 12px 14px; rotate: -.6deg; }
+[data-style=sperrstunde] .big { background: linear-gradient(#fdf0cc, #f0cd88); color: #3a1d12; padding: 12px 16px; border-radius: 3px; } [data-style=sperrstunde] .big h2 { color: #7a1f1a; }
+[data-style=knete] .big { background: #f7d072; padding: 12px 18px; border-radius: 24px 20px 28px 18px; box-shadow: inset 0 -6px 8px #b9782a44; }
+
+/* ---------- Leiste unten ---------- */
+.dock { position: fixed; z-index: 3; left: 24px; bottom: 22px; display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
+[data-view=vergleich] .dock, [data-view=arenen] .dock, [data-view=kampf] .dock { left: 50%; translate: -50% 0; justify-content: center; width: max-content; max-width: calc(100vw - 32px); }
+.picker { display: flex; gap: 8px; } .picker button { width: 84px; padding: 0 0 5px; background: var(--paper); font-weight: 700; font-size: 15px; line-height: 1.2; overflow: hidden; }
+.picker img { display: block; width: 100%; aspect-ratio: 1; margin-bottom: 4px; } .picker button[aria-pressed=true] { box-shadow: 0 0 0 5px var(--hi); }
+[data-style=sperrstunde] .picker button { border-radius: 4px; font-size: 18px; } [data-style=knete] .picker button { border-radius: 24px 20px 26px 18px; }
+.moves, .seg { display: flex; gap: 6px; } .moves button, .seg button, .place button { padding: 11px 18px; min-height: 46px; font-weight: 700; background: var(--paper); color: var(--ink); }
+.moves button, .place button { background: var(--hi); color: #fff; }
+[data-style=kleister] :is(.moves, .place) button { color: var(--ink); font-family: var(--display); font-weight: 400; } [data-style=kleister] .seg button[aria-pressed=true] { background: var(--ink); color: var(--paper); }
+[data-style=sperrstunde] :is(.moves, .place) button { background: linear-gradient(#fdf0cc, #efcb84); color: #3a1d12; border-radius: 4px; } [data-style=sperrstunde] .seg button { border-radius: 4px; } [data-style=sperrstunde] .seg button[aria-pressed=true] { background: #f3e7cb; color: #17231f; }
+[data-style=knete] :is(.moves, .place, .seg) button { border-radius: 22px 18px 24px 20px; box-shadow: inset 0 -5px 7px #0002, inset 0 3px 4px #fff5; } [data-style=knete] .seg button[aria-pressed=true] { background: #6fae5a; color: #1e2f14; }
+button:active { transform: translateY(2px); }
+
+/* ---------- Vergleich ---------- */
+.cols { position: fixed; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); pointer-events: none; }
+.col { align-self: start; margin: 92px auto 0; padding: 12px 20px 13px; pointer-events: auto; text-align: center; white-space: normal; max-width: 86%; }
+.col strong { display: block; font: inherit; font-size: 1.9em; line-height: 1; } .col span { display: block; font: 700 15px/1.3 "Familjen Grotesk"; margin-top: 6px; }
+.col[data-skin=sperrstunde] span { font: 700 18px/1.2 "Barlow Condensed"; } .col[data-skin=knete] span { font: 600 15px/1.3 Gluten; }
+
+/* ---------- Arenen ---------- */
+.place { position: fixed; left: 24px; top: 92px; width: min(400px, 90vw); padding: 24px 26px; display: grid; gap: 12px; } .place h1 { font-size: clamp(28px, 2.7vw, 40px); } .place button { margin-top: 10px; }
+.shout { position: fixed; top: 24%; left: 50%; translate: -50% 0; z-index: 4; font: var(--dw) clamp(26px, 4vw, 58px)/1 var(--display); padding: 14px 26px; background: var(--hi); color: #fff; rotate: -2deg; white-space: nowrap; animation: slap .25s cubic-bezier(.2, 1.6, .4, 1); }
+[data-style=kleister] .shout { color: var(--ink); background: #ffe14d; } [data-style=sperrstunde] .shout { background: linear-gradient(#fdf0cc, #efcb84); color: #7a1f1a; rotate: 0deg; border: 5px solid #101916; box-shadow: 0 0 60px #ffb76588; } [data-style=knete] .shout { border-radius: 40px 34px 44px 30px; box-shadow: inset 0 -8px 10px #0003; }
+[data-view=arenen] .shout { left: calc(50% + 200px); font-size: clamp(24px, 3.4vw, 50px); }
+[hidden] { display: none !important; }
+@keyframes slap { from { scale: 1.7; opacity: 0; } }
+
+/* ---------- Auswahl ---------- */
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.pickbar { position: fixed; inset: auto 0 20px 0; display: grid; gap: 12px; justify-items: center; } .slots { width: 92%; display: grid; grid-template-columns: repeat(4, 1fr); pointer-events: none; }
+.slots section { justify-self: center; text-align: center; padding: 8px 18px 9px; background: var(--pc); color: #1d1433; min-width: 150px; } .slots b { font-size: 26px; display: block; } .slots span { font-weight: 700; } .slots .who { display: flex; gap: 6px; align-items: center; justify-content: center; font-weight: 700; }
+[data-style=kleister] .slots section:nth-child(odd) { rotate: -2deg; } [data-style=kleister] .slots section:nth-child(even) { rotate: 1.5deg; }
+[data-style=sperrstunde] .slots section { background: linear-gradient(#fdf0cc, #efcb84); color: #3a1d12; border-bottom: 8px solid var(--pc); border-radius: 3px; } [data-style=sperrstunde] .slots b { font-size: 36px; } [data-style=knete] .slots section { border-radius: 26px 22px 28px 20px; box-shadow: inset 0 -6px 8px #0002; }
+.shape { width: 1.05em; height: 1.05em; fill: var(--pc); stroke: #1d1433; stroke-width: 2.5; flex: none; } .slots .shape { fill: #fff; }
+.roster { padding: 16px 20px 14px; width: min(1120px, calc(100vw - 32px)); } .tiles { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; }
+.tile { position: relative; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; font-weight: 700; font-size: 13px; line-height: 1.15; text-align: center; } .tile img, .tile u { display: grid; place-items: center; width: 100%; aspect-ratio: 1; margin-bottom: 5px; text-decoration: none; } .tile img { box-shadow: 0 0 0 5px var(--pc); } .tile small { position: absolute; left: 0; top: 0; padding: 1px 6px; background: var(--pc); color: #1d1433; font-size: 13px; }
+.tile u { font: var(--dw) 40px var(--display); background: #241a3d22; color: inherit; } [data-style=sperrstunde] .tile { font-size: 16px; } [data-style=sperrstunde] .tile :is(u, img) { border-radius: 50%; background-color: #d9c79a; color: #4a3322; } [data-style=knete] .tile :is(u, img) { border-radius: 26px 22px 28px 20px; background-color: #ecd9b5; }
+.tile:hover u { background: var(--hi); } .info { margin-top: 10px; min-height: 2.8em; } .info b { font-size: 1.05em; margin-right: 4px; } [data-style=kleister] .info { clip-path: none; }
+
+/* ---------- Kampf ---------- */
+.hud { position: fixed; inset: 0; pointer-events: none; } .hud .who { display: flex; align-items: center; gap: 7px; } .hud small { font-weight: 700; }
+.clock { position: absolute; left: 50%; top: 86px; translate: -50% 0; text-align: center; } .clock small { display: block; } .clock b { font-size: 44px; font-variant-numeric: tabular-nums; }
+#tags { position: fixed; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; } .tag { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 4px; background: var(--pc); color: #1d1433; padding: 2px 8px; font: 700 17px/1.3 var(--text); } .tag b { font: inherit; } .tag .shape { fill: #fff; } [data-style=sperrstunde] .tag { border-radius: 3px; } [data-style=knete] .tag { border-radius: 12px; }
+.pop { position: absolute; translate: -50% -50%; rotate: var(--r); font: var(--dw) clamp(26px, 3.6vw, 54px)/1 var(--display); animation: pop .85s both; white-space: nowrap; }
+[data-style=kleister] .pop { color: var(--ink); background: #ffe14d; padding: 30px 44px; clip-path: polygon(50% 0, 60% 20%, 78% 6%, 78% 27%, 100% 26%, 86% 46%, 100% 62%, 81% 67%, 84% 92%, 64% 78%, 50% 100%, 40% 79%, 19% 94%, 21% 69%, 0 66%, 14% 48%, 0 28%, 22% 28%, 21% 7%, 40% 20%); } [data-style=sperrstunde] .pop { color: #ffe9b8; font-size: clamp(34px, 4.6vw, 70px); -webkit-text-stroke: 9px #2a120b; paint-order: stroke fill; } [data-style=knete] .pop { color: #d8452e; text-shadow: 0 5px 0 #8c2417, 0 0 0 #000; -webkit-text-stroke: 7px #fff5e2; paint-order: stroke fill; }
+@keyframes pop { 0% { scale: .3; opacity: 0; } 18% { scale: 1.12; opacity: 1; } 30% { scale: 1; } 75% { opacity: 1; } 100% { scale: 1; opacity: 0; } }
+
+/* Kleister: Abreißzettel oben */
+[data-style=kleister] .hud { display: flex; justify-content: center; gap: 14px; padding: 82px 24px 0; align-items: flex-start; } [data-style=kleister] .pl { width: min(19%, 250px); } [data-style=kleister] .pl[data-p="0"] { rotate: -1.2deg; } [data-style=kleister] .pl[data-p="3"] { rotate: 1.2deg; }
+[data-style=kleister] .clock { position: static; translate: none; order: 1; background: var(--ink); color: #fffdf4; padding: 10px 16px 12px; min-width: 132px; } [data-style=kleister] .pl[data-side="0"] { order: 0; } [data-style=kleister] .pl[data-side="1"] { order: 2; } [data-style=kleister] .clock b { font-size: 38px; }
+.flyer { background: var(--paper); position: relative; } .flyer .who { padding: 7px 10px; background: var(--pc); color: var(--ink); } .flyer b { font-size: 21px; flex: 1; } .tabs { display: flex; border-top: 2px dashed #241a3d66; height: 58px; }
+.tabs i { flex: 1; background: var(--paper); border-right: 2px solid #241a3d; display: grid; place-items: center; font-style: normal; transform-origin: 50% 0; transition: transform .5s cubic-bezier(.5, 0, 1, .6), opacity .5s; } .tabs i:last-child { border: 0; } .tabs span { writing-mode: vertical-rl; font: 700 12px/1 var(--text); } .tabs i.off { transform: translateY(150px) rotate(34deg); opacity: 0; } .flyer { background: linear-gradient(var(--paper) 0 0) top/100% 42px no-repeat; }
+.flyer .sp { position: absolute; left: 0; right: 0; top: 100%; height: 10px; margin-top: 5px; background: #241a3d; } .flyer .sp i { display: block; height: 100%; width: calc(var(--sp) * 100%); background: var(--hi); transition: width .3s; } .ready .flyer .sp::after { content: "Spezial!"; position: absolute; right: -4px; top: -3px; padding: 2px 9px; background: #ffe14d; font: 400 15px/1.2 var(--display); rotate: -4deg; }
+
+/* Sperrstunde: Brausegläser auf dem Tresen */
+[data-style=sperrstunde] .hud { display: flex; justify-content: center; align-items: flex-end; gap: 4%; padding-bottom: 104px; } [data-style=sperrstunde] .hud::after { content: ""; position: absolute; left: 0; right: 0; bottom: 84px; height: 34px; z-index: -1; background: linear-gradient(#7c4d2d, #4a2a18); border-top: 3px solid #b27a4a; }
+[data-style=sperrstunde] .pl { display: flex; align-items: flex-end; gap: 10px; } .glass { width: 58px; height: 104px; border: 4px solid #e9f1f3cc; border-top: 0; border-radius: 3px 3px 10px 10px; background: #0e161ccc; position: relative; overflow: hidden; } .beer { position: absolute; inset: auto 0 0 0; height: calc(var(--hp) * 88%); background: linear-gradient(90deg, #d98a1c, #ffc64a 45%, #d98a1c); transition: height .35s; } .foam { position: absolute; left: 0; right: 0; bottom: 100%; margin-bottom: -4px; height: calc(4px + var(--sp) * 14px); background: #fffaea; border-radius: 6px 6px 0 0; transition: height .3s; } .ready .glass { box-shadow: 0 0 26px 4px #ffc64a; }
+.mat { background: linear-gradient(#fdf0cc, #efcb84); color: #3a1d12; border-bottom: 7px solid var(--pc); padding: 5px 14px 4px; margin-bottom: 14px; border-radius: 3px; } .mat b { font-size: 32px; } .ready .mat small::after { content: " Spezial bereit"; color: #7a1f1a; }
+[data-style=sperrstunde] .clock { background: linear-gradient(#fdf0cc, #efcb84); color: #3a1d12; border: 5px solid #101916; border-radius: 4px; padding: 5px 24px 8px; box-shadow: 0 0 50px #ffb76566; } [data-style=sperrstunde] .clock small { font: 700 25px/1 var(--display); color: #7a1f1a; } [data-style=sperrstunde] .clock b { font: 700 44px/1 var(--text); }
+
+/* Knete: Pappteller mit Wurstscheiben in den Ecken */
+[data-style=knete] .pl { position: absolute; display: grid; justify-items: center; width: 150px; } [data-style=knete] .pl[data-side="0"] { left: 22px; } [data-style=knete] .pl[data-side="1"] { right: 22px; }
+[data-style=knete] .pl[data-p="0"] { top: 84px; } [data-style=knete] .pl[data-p="1"] { bottom: 84px; } [data-style=knete] .pl[data-p="2"] { top: 84px; } [data-style=knete] .pl[data-p="3"] { bottom: 84px; } [data-style=knete] .hud[data-n="2"] .pl { top: 84px; bottom: auto; }
+.plate { width: 128px; height: 128px; border-radius: 50%; background: radial-gradient(#fffaf0 0 56%, #f1e3c9 57% 62%, #fffaf0 63%); position: relative; box-shadow: 0 6px 0 #0000001f, inset 0 0 0 5px var(--pc); } .plate i { position: absolute; left: 50%; top: 50%; width: 31px; height: 27px; margin: -13px 0 0 -15px; border-radius: 48% 52% 46% 54%; background: radial-gradient(circle at 42% 38%, #e59a76 0 40%, #a94b2d 66%); box-shadow: 0 3px 0 #7c3019; transform: rotate(var(--a)) translateY(-42px); transition: transform .35s cubic-bezier(.6, -.4, 1, 1), opacity .35s; } .plate i.off { transform: rotate(var(--a)) translateY(-90px) scale(.2); opacity: 0; }
+.plate em { position: absolute; inset: 0; margin: auto; width: 44px; height: 42px; border-radius: 52% 48% 55% 45%; background: #d8452e; box-shadow: inset 0 -5px 5px #8c241766, inset 0 4px 4px #ffffff55; scale: calc(.25 + var(--sp) * .75); transition: scale .3s; } .ready .plate em { animation: wob .5s steps(3) infinite alternate; } @keyframes wob { to { scale: 1.18; rotate: 14deg; } }
+[data-style=knete] .hud .who { margin-top: -14px; z-index: 1; background: var(--pc); color: #2e1f1b; padding: 4px 13px; border-radius: 16px 14px 18px 12px; box-shadow: inset 0 -4px 5px #0002; } [data-style=knete] .hud .who b { font-size: 19px; } [data-style=knete] .clock { width: 104px; height: 104px; border-radius: 50%; background: #d8452e; color: #fff5e2; display: grid; place-content: center; box-shadow: inset 0 -9px 10px #8c241788, inset 0 6px 6px #ffffff44, 0 6px 0 #0000001f; } [data-style=knete] .clock b { font-size: 30px; }
+
+/* ---------- Steckbrief ---------- */
+.sheet { position: fixed; inset: 84px 24px 20px; overflow: auto; display: grid; gap: 18px; grid-template-columns: 1.15fr 1fr 1fr; align-items: start; align-content: start; padding: 4px 6px 12px; } .sheet header { grid-column: 1 / 3; color: #fffdf4; padding: 8px 10px 0; } [data-style=knete] .sheet header { color: #4a322e; } .sheet header h1 { font-size: clamp(48px, 7vw, 108px); } .lead { font-size: 1.22em; max-width: 62ch; margin-top: 12px; font-weight: 700; line-height: 1.4; } [data-style=sperrstunde] .sheet header h1 { color: #f7dca2; text-shadow: 0 0 40px #ffb76566; font-size: clamp(60px, 9vw, 140px); line-height: .85; }
+.sheet > section { padding: 22px 24px; } .sheet h2 { font-size: 1.15em; margin-bottom: 14px; } [data-style=sperrstunde] .sheet h2 { font-size: 1.6em; color: #f7dca2; } .names b { display: block; font-size: clamp(24px, 2.2vw, 36px); margin-top: 12px; color: var(--hi); } [data-style=kleister] .names b { color: var(--ink); } [data-style=sperrstunde] .names b { font-size: clamp(32px, 3vw, 46px); }
+.pal ul { list-style: none; padding: 0; display: grid; gap: 7px; } .pal li { display: grid; grid-template-columns: 74px 1fr auto; align-items: center; gap: 12px; } .pal i { height: 34px; box-shadow: inset 0 0 0 1.5px #0003; } [data-style=knete] .pal i { border-radius: 14px 12px 16px 10px; box-shadow: inset 0 -5px 6px #0002; } .pal code { font: inherit; opacity: .75; } .facts dt, .risk dt { font-weight: 700; margin-top: 9px; } .facts dd, .risk dd { margin: 0; } .risk dt { font-size: 1.08em; }
+
+@media (max-width: 1100px) { .dossier { width: 46vw; padding: 22px; } .sheet { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 760px) { html, body { overflow: auto; } header:has(.styles) { inset: 10px 10px auto; gap: 8px; } .styles button { padding: 8px 11px; } nav button { padding: 8px 8px; font-size: 14px; } .dossier { width: auto; left: 12px; right: 12px; top: auto; translate: none; bottom: 176px; max-height: 38vh; } .dock { left: 12px; right: 12px; bottom: 10px; } .picker button { width: 62px; font-size: 12px; } .moves button, .seg button { padding: 9px 11px; font-size: 14px; } .cols { grid-template-columns: 1fr; grid-template-rows: repeat(3, 1fr); inset: 100px 0 100px; } .col { margin: 6px auto 0 10px; justify-self: start; font-size: 13px; padding: 7px 11px; } .col span { display: none !important; } .tiles { grid-template-columns: repeat(5, 1fr); } .slots section { min-width: 0; padding: 5px 7px; } .slots span { display: none; } .slots b { font-size: 16px !important; } .place { top: 130px; padding: 16px; } [data-view=arenen] .shout { left: 50%; top: 62%; font-size: 24px; } .sheet { grid-template-columns: 1fr; inset: 130px 10px 10px; } .sheet header { grid-column: auto; } .hud { top: 50px; } [data-style=kleister] .pl { width: 22%; } .flyer b { font-size: 13px; } .hud .mat b { font-size: 18px; } .glass { width: 34px; height: 70px; } }
+@media (max-width: 760px) { nav { flex-wrap: nowrap !important; justify-content: space-between; width: 100%; } nav button { padding: 8px 4px; font-size: 13px; } .hud { top: 34px !important; } [data-style=kleister] .hud { gap: 4px; padding-inline: 6px; } [data-style=kleister] .pl { width: 24%; } .flyer .who { padding: 5px; gap: 4px; } .hud .flyer small { display: none; } .tabs span { font-size: 9px; } [data-style=kleister] .clock { position: absolute; top: 210px; translate: -50% 0; min-width: 0; padding: 6px 12px; } [data-style=kleister] .clock b { font-size: 24px; } [data-style=sperrstunde] .hud { bottom: 80px; gap: 6px; } [data-style=sperrstunde] .pl { flex-direction: column; align-items: center; gap: 2px; } .mat { padding: 3px 7px; } .hud .mat small { display: none; } [data-style=knete] .pl { scale: .72; } [data-style=knete] .pl[data-side="0"] { left: -14px; } [data-style=knete] .pl[data-side="1"] { right: -14px; } [data-style=knete] .pl[data-p="1"], [data-style=knete] .pl[data-p="3"] { bottom: 190px; } .slots { width: 98%; } .slots section { min-width: 0; } }
+@media (prefers-reduced-motion: reduce) { *, *::after { animation-duration: .01s !important; transition-duration: .01s !important; } .pop { animation: none; } }
