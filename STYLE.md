@@ -8,7 +8,7 @@
 | Körper und Gesichter | Echte menschliche Proportionen, Gesichter, Hände und Kleidung mit Falten. Nur erwachsene, erfundene Personen |
 | Kampfplatz | Rund, 5,3 m Radius, komplett von 106 Leuten umringt, bei jedem Laden neu gewürfelt |
 | Bewegung | Frei in jede Richtung, Kamera folgt |
-| Spielname | offen (Empfehlung: Kiezkloppe) |
+| Spielname | Arbeitstitel Kiezkloppe, steht im Hauptmenü. Noch nicht endgültig bestätigt |
 
 ## Ansehen
 
@@ -21,6 +21,13 @@ python3 serve.py 4173
 Dann <http://localhost:4173> öffnen. Alles liegt lokal, Internet ist nicht nötig. Der erste Vergleich der drei Stile liegt unter `vergleich.html`.
 
 Die Seite ist inzwischen zu viert spielbar: 1 gegen 1, 2 gegen 2 und jeder gegen jeden, mit Leben, K.o., Sieg, automatischer neuer Runde und Ton. Es fehlen die Arenagefahren.
+
+## Hauptmenü und Tutorial
+
+- **Hauptmenü:** erscheint bei jedem Start. Die vier Figuren stehen zur Aufstellung, es läuft kein Kampf. Punkte: Loskloppen, Tutorial, Figuren, Ort, Ton. Stick oder W und S wählen, ✕ oder Enter nimmt, links und rechts ändern Ort und Ton.
+- **Zurück ins Hauptmenü:** Knopf oben links, L1 oder H auf der Seite „Wer haut mit?“, ○ oder Escape bei den Figuren.
+- **Tutorial:** zwölf Übungen für eine Person, mit den Zeichen des benutzten Geräts: Laufen, Rennen, Schnell, Stark, Spezial, Sprung, Block, Wurf, Hebel, Konter, Flasche, Super. Jede geschaffte Übung reißt einen Zettel vom Aushang ab. Niemand geht k. o. Options oder P öffnet Pause mit Überspringen und Von vorn.
+- **Dateien:** `js/ring/menue.js` (Bedienung), Menüpunkte unten in `js/ring/main.js`, Übungen und Texte in `UEBUNGEN` in `js/ring/schule.js`.
 
 ## Kampfstile
 
