@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>Figurenschau</title><base href="../"><style>body{margin:0;background:#333}canvas{display:block;width:100vw;height:100vh}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script><canvas id="c"></canvas>
+<script type="module">
+// Werkstatt: tools/schau.html?f=kalle,nico&d=0.4,3.5&nah=1 zeigt Figuren in Kampfhaltung nebeneinander, ohne Spiel drumherum
+import * as THREE from 'three'; import { loadModel, buildBody } from '../js/ring/model.js'; import { Solver, STANCE, pose } from '../js/ring/motion.js'; import { uni } from '../js/ring/ink.js';
+const q = new URLSearchParams(location.search), ids = q.get('f').split(','), dreh = (q.get('d') || '.35').split(',').map(Number), nah = +q.get('nah') || 0, st = q.get('s') || 'strasse';
+const c = document.querySelector('canvas'), r = new THREE.WebGLRenderer({ canvas: c, antialias: true }); r.setPixelRatio(devicePixelRatio); r.setSize(innerWidth, innerHeight, false); r.shadowMap.enabled = true;
+const s = new THREE.Scene(); s.background = new THREE.Color('#e9d3a8'); const sun = new THREE.DirectionalLight('#fff0d8', 2.4); sun.position.set(2, 4, 3); s.add(sun, new THREE.HemisphereLight('#cfe4ff', '#8a6a7a', 1.3)); uni.uCut.value = 0;
+let i = 0; const n = ids.length * dreh.length; for (const id of ids) { const m = await loadModel(id); for (const d of dreh) { const b = buildBody(m), so = new Solver(b, m.h.sole), g = new THREE.Group(); g.add(b.root); g.rotation.y = d; g.position.x = (i++ - (n - 1) / 2) * (nah ? .62 : 1.15); s.add(g); so.solve(pose({}, STANCE[st])); } }
+const a = innerWidth / innerHeight, cam = new THREE.PerspectiveCamera(20, a, .1, 60), b = n * (nah ? .62 : 1.15), h = Math.max(nah ? .62 : 2.1, b / a); cam.position.set(0, nah ? 1.6 : 1.1, h / 2 / Math.tan(Math.PI / 18)); cam.lookAt(0, nah ? 1.52 : .95, 0); r.render(s, cam); document.title = 'fertig';
+</script>
